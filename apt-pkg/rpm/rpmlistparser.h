@@ -1,11 +1,11 @@
 // Description								/*{{{*/
 // $Id: rpmlistparser.h,v 1.2 2002/07/26 17:39:28 niemeyer Exp $
 /* ######################################################################
-   
-   RPM Package List Parser - This implements the abstract parser 
+
+   RPM Package List Parser - This implements the abstract parser
    interface for RPM package files
-   
-   ##################################################################### 
+
+   #####################################################################
  */
 									/*}}}*/
 // Header section: pkglib
@@ -44,7 +44,7 @@ class rpmListParser : public pkgCacheGenerator::ListParser
    std::unique_ptr<pkgCacheGenerator::DynamicFunction> m_SeenPackagesRealloc;
 
    bool Duplicated;
-   
+
    std::experimental::optional<map_ptrloc> UniqFindTagWrite(int Tag);
    bool ParseStatus(pkgCache::PkgIterator &Pkg,pkgCache::VerIterator &Ver);
    bool ParseDepends(pkgCache::VerIterator &Ver,
@@ -52,13 +52,13 @@ class rpmListParser : public pkgCacheGenerator::ListParser
 		     int count, unsigned int Type);
    bool ParseDepends(pkgCache::VerIterator &Ver, unsigned int Type);
    bool ParseProvides(pkgCache::VerIterator &Ver);
-   
+
 #ifdef OLD_FILEDEPS
    bool ProcessFileProvides(pkgCache::VerIterator Ver);
 #endif
-   
+
  public:
-   
+
    // These all operate against the current header
    virtual string Package() override;
    virtual string Version() override;
@@ -79,13 +79,13 @@ class rpmListParser : public pkgCacheGenerator::ListParser
    	{return Handler->IsDatabase();};
 
    virtual bool CollectFileProvides(pkgCache &Cache,
-				    pkgCache::VerIterator &Ver) override; 
+				    pkgCache::VerIterator &Ver) override;
    virtual bool Step() override;
-   
+
    bool LoadReleaseInfo(pkgCache::PkgFileIterator &FileI,FileFd &File);
 
    void VirtualizePackage(const string &Name);
-   
+
    rpmListParser(RPMHandler *Handler);
    ~rpmListParser();
 };

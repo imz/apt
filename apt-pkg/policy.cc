@@ -3,12 +3,12 @@
 /* ######################################################################
 
    Package Version Policy implementation
-   
+
    This is just a really simple wrapper around pkgVersionMatch with
    some added goodies to manage the list of things..
-   
+
    Priority Table:
-   
+
    1000 -> inf = Downgradeable priorities
    1000        = The 'no downgrade' pseduo-status file
    100 -> 1000 = Standard priorities
@@ -17,8 +17,8 @@
    500         = Default package files
    100         = The status file
    0 -> 100    = NotAutomatic sources like experimental
-   -inf -> 0   = Never selected   
-   
+   -inf -> 0   = Never selected
+
    ##################################################################### */
 									/*}}}*/
 // Include Files							/*{{{*/
@@ -33,7 +33,7 @@
 #include <apt-pkg/strutl.h>
 #include <apt-pkg/error.h>
 #include <apt-pkg/sptr.h>
-    
+
 #include <apti18n.h>
 
 #include <dirent.h>
@@ -60,7 +60,7 @@ pkgPolicy::pkgPolicy(pkgCache *Owner) : Pins(0), PFPriority(0), Cache(Owner)
    string DefRel = _config->Find("APT::Default-Release");
    if (DefRel.empty() == false)
       CreatePin(pkgVersionMatch::Release,"",DefRel,990);
-      
+
    InitDefaults();
 }
 									/*}}}*/
@@ -68,7 +68,7 @@ pkgPolicy::pkgPolicy(pkgCache *Owner) : Pins(0), PFPriority(0), Cache(Owner)
 // ---------------------------------------------------------------------
 /* */
 bool pkgPolicy::InitDefaults()
-{   
+{
    // Initialize the priorities based on the status of the package file
    for (pkgCache::PkgFileIterator I = Cache->FileBegin(); I != Cache->FileEnd(); I++)
    {
@@ -95,25 +95,25 @@ bool pkgPolicy::InitDefaults()
 	 {
 	    if (I->Priority != 0 && I->Priority > 0)
 	       Cur = I->Priority;
-	    
+
 	    if (I->Priority < 0)
 	       PFPriority[F->ID] =  I->Priority;
 	    else
 	       PFPriority[F->ID] = Cur;
-	    
+
 	    if (PFPriority[F->ID] > 1000)
 	       StatusOverride = true;
-	    
+
 	    Fixed[F->ID] = true;
-	 }      
-      }      
+	 }
+      }
    }
 
    if (_config->FindB("Debug::pkgPolicy",false) == true)
       for (pkgCache::PkgFileIterator F = Cache->FileBegin(); F != Cache->FileEnd(); F++)
-	 cout << "Prio of " << F.FileName() << ' ' << PFPriority[F->ID] << endl; 
-   
-   return true;   
+	 cout << "Prio of " << F.FileName() << ' ' << PFPriority[F->ID] << endl;
+
+   return true;
 }
 									/*}}}*/
 // Policy::GetCandidateVer - Get the candidate install version		/*{{{*/
@@ -133,8 +133,8 @@ pkgCache::VerIterator pkgPolicy::GetCandidateVer(pkgCache::PkgIterator Pkg)
       not-automatic sources, except in a single shot not-installed mode.
       The second pseduo-status file is at prio 1000, above which will permit
       the user to force-downgrade things.
-      
-      The user pin is subject to the same priority rules as default 
+
+      The user pin is subject to the same priority rules as default
       selections. Thus there are two ways to create a pin - a pin that
       tracks the default when the default is taken away, and a permanent
       pin that stays at that setting.
@@ -151,15 +151,15 @@ pkgCache::VerIterator pkgPolicy::GetCandidateVer(pkgCache::PkgIterator Pkg)
 	 if ((VF.File()->Flags & pkgCache::Flag::NotSource) == pkgCache::Flag::NotSource &&
 	     Pkg.CurrentVer() != Ver)
 	    continue;
-	 	 	 
+
 	 signed Prio = PFPriority[VF.File()->ID];
 	 if (Prio > Max)
 	 {
 	    Pref = Ver;
 	    Max = Prio;
-	 }	 
-      }      
-      
+	 }
+      }
+
       if (Pkg.CurrentVer() == Ver && Max < 1000)
       {
 	 /* Elevate our current selection (or the status file itself)
@@ -167,11 +167,11 @@ pkgCache::VerIterator pkgPolicy::GetCandidateVer(pkgCache::PkgIterator Pkg)
 	 if (Pref.end() == true)
 	    Pref = Ver;
 	 Max = 1000;
-	 
+
 	 // Fast path optimize.
 	 if (StatusOverride == false)
 	    break;
-      }            
+      }
    }
    return Pref;
 }
@@ -186,7 +186,7 @@ void pkgPolicy::CreatePin(pkgVersionMatch::MatchType Type, const string &Name,
 			  const string &Data,signed short Priority)
 {
    Pin *P = 0;
-   
+
    if (Name.empty() == true)
       P = &*Defaults.insert(Defaults.end(),PkgPin());
    else
@@ -196,20 +196,20 @@ void pkgPolicy::CreatePin(pkgVersionMatch::MatchType Type, const string &Name,
       if (Pkg.end() == true)
       {
 	 // Check the unmatched table
-	 for (vector<PkgPin>::iterator I = Unmatched.begin(); 
+	 for (vector<PkgPin>::iterator I = Unmatched.begin();
 	      I != Unmatched.end() && P == 0; I++)
 	    if (I->Pkg == Name)
 	       P = &*I;
-	 
+
 	 if (P == 0)
-	    P = &*Unmatched.insert(Unmatched.end(),PkgPin());      
+	    P = &*Unmatched.insert(Unmatched.end(),PkgPin());
       }
       else
       {
 	 P = Pins + Pkg->ID;
-      }      
+      }
    }
-   
+
    // Set..
    P->Type = Type;
    P->Priority = Priority;
@@ -237,7 +237,7 @@ pkgCache::VerIterator pkgPolicy::GetMatch(pkgCache::PkgIterator Pkg)
          Match = new pkgVersionMatch(PPkg.Data,PPkg.Type);
       Ver = Match->Find(Pkg);
       delete Match;
-	  
+
       return Ver;
    }
    return pkgCache::VerIterator(*Pkg.Cache());
@@ -255,7 +255,7 @@ signed short pkgPolicy::GetPriority(pkgCache::PkgIterator const &Pkg)
 	 return 989;
       return Pins[Pkg->ID].Priority;
    }
-   
+
    return 0;
 }
 									/*}}}*/
@@ -275,8 +275,8 @@ signed short pkgPolicy::GetPkgPriority(const pkgCache::PkgIterator &Pkg)
       not-automatic sources, except in a single shot not-installed mode.
       The second pseduo-status file is at prio 1000, above which will permit
       the user to force-downgrade things.
-      
-      The user pin is subject to the same priority rules as default 
+
+      The user pin is subject to the same priority rules as default
       selections. Thus there are two ways to create a pin - a pin that
       tracks the default when the default is taken away, and a permanent
       pin that stays at that setting.
@@ -293,11 +293,11 @@ signed short pkgPolicy::GetPkgPriority(const pkgCache::PkgIterator &Pkg)
 	 if ((VF.File()->Flags & pkgCache::Flag::NotSource) == pkgCache::Flag::NotSource &&
 	     Pkg.CurrentVer() != Ver)
 	    continue;
-	 	 	 
+
 	 signed Prio = PFPriority[VF.File()->ID];
 	 if (Prio > Max)
 	    Max = Prio;
-      }      
+      }
    }
    return Max;
 }
@@ -316,12 +316,12 @@ bool ReadPinDir(pkgPolicy &Plcy,string Dir)
       return _error->Errno("opendir",_("Unable to read %s"),Dir.c_str());
 
    vector<string> List;
-   
+
    for (struct dirent *Ent = readdir(D); Ent != 0; Ent = readdir(D))
    {
       if (Ent->d_name[0] == '.')
 	 continue;
-      
+
       // Skip bad file names ala run-parts
       const char *C = Ent->d_name;
       for (; *C != 0; C++)
@@ -329,17 +329,17 @@ bool ReadPinDir(pkgPolicy &Plcy,string Dir)
 	    break;
       if (*C != 0)
 	 continue;
-      
+
       // Make sure it is a file and not something else
       string File = flCombine(Dir,Ent->d_name);
       struct stat St;
       if (stat(File.c_str(),&St) != 0 || S_ISREG(St.st_mode) == 0)
 	 continue;
-      
-      List.push_back(File);      
-   }   
+
+      List.push_back(File);
+   }
    closedir(D);
-   
+
    sort(List.begin(),List.end());
 
    // Read the files
@@ -348,7 +348,7 @@ bool ReadPinDir(pkgPolicy &Plcy,string Dir)
 	 return false;
    return true;
 }
-   
+
 									/*}}}*/
 
 // ReadPinFile - Load the pin file into a Policy			/*{{{*/
@@ -364,12 +364,12 @@ bool ReadPinFile(pkgPolicy &Plcy,string File)
 
    if (FileExists(File) == false)
       return true;
-   
+
    FileFd Fd(File,FileFd::ReadOnly);
    pkgTagFile TF(&Fd);
    if (_error->PendingError() == true)
       return false;
-   
+
    pkgTagSection Tags;
    while (TF.Step(Tags) == true)
    {
@@ -378,12 +378,12 @@ bool ReadPinFile(pkgPolicy &Plcy,string File)
 	 return _error->Error(_("Invalid record in the preferences file %s, no Package header"), File.c_str());
       if (Name == "*")
 	 Name = string();
-      
+
       const char *Start;
       const char *End;
       if (Tags.Find("Pin",Start,End) == false)
 	 continue;
-	 
+
       const char *Word = Start;
       for (; Word != End && isspace(*Word) == 0; Word++);
 

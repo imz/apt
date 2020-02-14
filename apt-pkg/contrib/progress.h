@@ -1,20 +1,20 @@
 // Description								/*{{{*/
 // $Id: progress.h,v 1.1 2002/07/23 17:54:51 niemeyer Exp $
 /* ######################################################################
-   
+
    OpProgress - Operation Progress
-   
-   This class allows lengthy operations to communicate their progress 
+
+   This class allows lengthy operations to communicate their progress
    to the GUI. The progress model is simple and is not designed to handle
    the complex case of the multi-activity aquire class.
-   
+
    The model is based on the concept of an overall operation consisting
    of a series of small sub operations. Each sub operation has it's own
    completion status and the overall operation has it's completion status.
    The units of the two are not mixed and are completely independent.
-   
+
    The UI is expected to subclass this to provide the visuals to the user.
-   
+
    ##################################################################### */
 									/*}}}*/
 #ifndef PKGLIB_PROGRESS_H
@@ -22,7 +22,7 @@
 
 #ifdef __GNUG__
 #pragma interface "apt-pkg/progress.h"
-#endif 
+#endif
 
 #include <string>
 #include <sys/time.h>
@@ -37,32 +37,32 @@ class OpProgress
    unsigned long long Size;
    unsigned long long SubTotal;
    float LastPercent;
-   
+
    // Change reduction code
    struct timeval LastTime;
    string LastOp;
    string LastSubOp;
-   
+
    protected:
-   
+
    string Op;
    string SubOp;
    float Percent;
-   
+
    bool MajorChange;
-   
-   bool CheckChange(float Interval = 0.7);		    
+
+   bool CheckChange(float Interval = 0.7);
    virtual void Update() {};
-   
+
    public:
-   
+
    void Progress(unsigned long long Current);
    void SubProgress(unsigned long long SubTotal);
    void SubProgress(unsigned long long SubTotal,const string &Op);
    void OverallProgress(unsigned long long Current,unsigned long long Total,
 			unsigned long long Size,const string &Op);
    virtual void Done() {};
-   
+
    OpProgress();
    virtual ~OpProgress() {};
 };
@@ -70,19 +70,19 @@ class OpProgress
 class OpTextProgress : public OpProgress
 {
    protected:
-   
+
    string OldOp;
    bool NoUpdate;
    bool NoDisplay;
    unsigned long long LastLen;
    virtual void Update() override;
    void Write(const char *S);
-   
+
    public:
 
    virtual void Done() override;
-   
-   OpTextProgress(bool NoUpdate = false) : NoUpdate(NoUpdate), 
+
+   OpTextProgress(bool NoUpdate = false) : NoUpdate(NoUpdate),
                 NoDisplay(false), LastLen(0) {};
    OpTextProgress(const Configuration &Config);
    virtual ~OpTextProgress() {Done();};

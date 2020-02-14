@@ -1,7 +1,7 @@
 // Description								/*{{{*/
 // $Id: mmap.cc,v 1.1 2002/07/23 17:54:51 niemeyer Exp $
 /* ######################################################################
-   
+
    MMap Class - Provides 'real' mmap or a faked mmap using read().
 
    MMap cover class.
@@ -11,18 +11,18 @@
    void *. We can't safely do anything here that would be portable, so
    libc6 generates warnings -- which should be errors, g++ isn't properly
    strict.
-   
+
    The configure test notes that some OS's have broken private mmap's
    so on those OS's we can't use mmap. This means we have to use
    configure to test mmap and can't rely on the POSIX
    _POSIX_MAPPED_FILES test.
-   
+
    ##################################################################### */
 									/*}}}*/
 // Include Files							/*{{{*/
 #ifdef __GNUG__
 #pragma implementation "apt-pkg/mmap.h"
-#endif 
+#endif
 
 #include <config.h>
 
@@ -73,7 +73,7 @@ MMap::~MMap()
 bool MMap::Map(FileFd &Fd)
 {
    iSize = Fd.Size();
-   
+
    // Set the permissions.
    int Prot = PROT_READ;
    int Map = MAP_SHARED;
@@ -81,10 +81,10 @@ bool MMap::Map(FileFd &Fd)
       Prot |= PROT_WRITE;
    if ((this->Flags & Public) != Public)
       Map = MAP_PRIVATE;
-   
+
    if (iSize == 0)
       return _error->Error(_("Can't mmap an empty file"));
-   
+
    // Map it.
    Base = mmap(0,iSize,Prot,Map,Fd.Fd(),0);
    if (Base == MAP_FAILED)
@@ -100,13 +100,13 @@ bool MMap::Close(bool DoSync)
 {
    if ((this->Flags & UnMapped) == UnMapped || validData() == false || iSize == 0)
       return true;
-   
+
    if (DoSync == true)
       Sync();
-   
+
    if (munmap((char *)Base,iSize) != 0)
       _error->Warning("Unable to munmap");
-   
+
    iSize = 0;
    Base = 0;
    return true;
@@ -114,18 +114,18 @@ bool MMap::Close(bool DoSync)
 									/*}}}*/
 // MMap::Sync - Syncronize the map with the disk			/*{{{*/
 // ---------------------------------------------------------------------
-/* This is done in syncronous mode - the docs indicate that this will 
+/* This is done in syncronous mode - the docs indicate that this will
    not return till all IO is complete */
 bool MMap::Sync()
-{   
+{
    if ((this->Flags & UnMapped) == UnMapped)
       return true;
-   
-#ifdef _POSIX_SYNCHRONIZED_IO   
+
+#ifdef _POSIX_SYNCHRONIZED_IO
    if ((this->Flags & ReadOnly) != ReadOnly)
       if (msync((char *)Base,iSize,MS_SYNC) != 0)
 	 return _error->Errno("msync","Unable to write mmap");
-#endif   
+#endif
    return true;
 }
 									/*}}}*/
@@ -136,13 +136,13 @@ bool MMap::Sync(unsigned long Start,unsigned long Stop)
 {
    if ((this->Flags & UnMapped) == UnMapped)
       return true;
-   
+
 #ifdef _POSIX_SYNCHRONIZED_IO
    unsigned long PSize = sysconf(_SC_PAGESIZE);
    if ((this->Flags & ReadOnly) != ReadOnly)
       if (msync((char *)Base+(int)(Start/PSize)*PSize,Stop - Start,MS_SYNC) != 0)
 	 return _error->Errno("msync","Unable to write mmap");
-#endif   
+#endif
    return true;
 }
 									/*}}}*/
@@ -171,7 +171,7 @@ DynamicMMap::DynamicMMap(FileFd &F,unsigned long Flags,unsigned long long WorkSp
       char C = 0;
       Fd->Write(&C,sizeof(C));
    }
-   
+
    Map(F);
    iSize = EndOfFile;
 }
@@ -205,12 +205,12 @@ DynamicMMap::~DynamicMMap()
       free(Base);
       return;
    }
-   
+
    unsigned long long EndOfFile = iSize;
    iSize = WorkSpace;
    Close(false);
    ftruncate(Fd->Fd(),EndOfFile);
-}  
+}
 									/*}}}*/
 void DynamicMMap::DebugPrintPools(const char * const MsgPrefix)
 {
@@ -292,12 +292,12 @@ std::experimental::optional<map_ptrloc> DynamicMMap::Allocate(unsigned long Item
 	 _error->Error("Ran out of allocation pools");
 	 return std::experimental::optional<map_ptrloc>();
       }
-      
+
       I = Empty;
       I->ItemSize = ItemSize;
       I->Count = 0;
    }
-   
+
    unsigned long Result = 0;
    // Out of space, allocate some more
    if (I->Count == 0)
@@ -320,7 +320,7 @@ std::experimental::optional<map_ptrloc> DynamicMMap::Allocate(unsigned long Item
       Result = I->Start;
 
    I->Count--;
-   I->Start += ItemSize;  
+   I->Start += ItemSize;
    return std::experimental::optional<map_ptrloc>(Result/ItemSize);
 }
 									/*}}}*/

@@ -23,12 +23,12 @@ string RPMIndexCopy::RipComponent(const string &Path)
 {
    const char *begin;
    const char *end;
-   
+
    end = strrchr(Path.c_str(), '.');
    begin = strchr(strrchr(Path.c_str(), '/'), '.') + 1;
    if (begin < strrchr(end, '/'))
        return string(end + 1);
-   
+
    return string(begin, end);
 }
 
@@ -45,12 +45,12 @@ string RPMIndexCopy::RipDirectory(const string &Path)
 }
 
 bool RPMIndexCopy::CopyPackages(const string &CDROM,const string &Name,vector<string> &List)
-{   
+{
    OpTextProgress Progress;
-   
+
    if (List.size() == 0)
       return true;
-   
+
    // Prepare the progress indicator
    unsigned long long TotalSize = 0;
    for (vector<string>::iterator I = List.begin(); I != List.end(); I++)
@@ -61,56 +61,56 @@ bool RPMIndexCopy::CopyPackages(const string &CDROM,const string &Name,vector<st
 			      (*I).c_str());
       TotalSize += Buf.st_size;
    }
-   
+
    unsigned long long CurrentSize = 0;
 
    // Keep track of global release processing
    map<string,bool> GlobalReleases;
 
    for (vector<string>::iterator I = List.begin(); I != List.end(); I++)
-   {      
+   {
       string OrigPath = string(*I,CDROM.length());
       unsigned long long FileSize = 0;
-      
+
       // Open the package file
       FileFd Pkg;
       string File = *I;
-      
+
       if (strcmp(File.c_str()+File.length()-4, ".bz2") == 0)
 	 File = string(File, 0, File.length()-4);
-      
+
       if (FileExists(File) == true)
       {
 	 Pkg.Open(File,FileFd::ReadOnly);
 	 FileSize = Pkg.Size();
-      }      
+      }
       else
       {
 	 FileFd From(*I, FileFd::ReadOnly);
 	 if (_error->PendingError() == true)
 	    return false;
 	 FileSize = From.Size();
-	 
+
 	 // Get a temp file
 	 FILE *tmp = tmpfile();
 	 if (tmp == 0)
 	    return _error->Errno("tmpfile","Unable to create a tmp file");
 	 Pkg.Fd(dup(fileno(tmp)));
 	 fclose(tmp);
-	 
+
 	 // Fork bzip2
 	 int Process = fork();
 	 if (Process < 0)
 	    return _error->Errno("fork","Couldn't fork bzip2");
-	 
+
 	 // The child
 	 if (Process == 0)
-	 {	    
+	 {
 	    dup2(From.Fd(),STDIN_FILENO);
 	    dup2(Pkg.Fd(),STDOUT_FILENO);
 	    SetCloseExec(STDIN_FILENO,false);
 	    SetCloseExec(STDOUT_FILENO,false);
-	    
+
 	    const char *Args[3];
 	    Args[0] = _config->Find("Dir::Bin::bzip2","bzip2").c_str();
 	    Args[1] = "-d";
@@ -118,16 +118,16 @@ bool RPMIndexCopy::CopyPackages(const string &CDROM,const string &Name,vector<st
 	    execvp(Args[0],(char **)Args);
 	    exit(100);
 	 }
-	 
+
 	 // Wait for gzip to finish
 	 if (ExecWait(Process,_config->Find("Dir::Bin::bzip2","bzip2").c_str(),false) == false)
 	    return _error->Error("bzip2 failed, perhaps the disk is full.");
-	 
+
 	 Pkg.Seek(0);
       }
       if (_error->PendingError() == true)
 	 return false;
-      
+
       // Open the output file
       char S[400];
       sprintf(S,"cdrom:[%s]/%s",Name.c_str(),
@@ -136,10 +136,10 @@ bool RPMIndexCopy::CopyPackages(const string &CDROM,const string &Name,vector<st
       TargetF += URItoFileName(S);
       if (_config->FindB("APT::CDROM::NoAct",false) == true)
 	 TargetF = "/dev/null";
-      FileFd Target(TargetF,FileFd::WriteEmpty);      
+      FileFd Target(TargetF,FileFd::WriteEmpty);
       if (_error->PendingError() == true)
 	 return false;
-      
+
       // Setup the progress meter
       Progress.OverallProgress(CurrentSize,TotalSize,FileSize,
 			       string("Reading Indexes"));
@@ -149,7 +149,7 @@ bool RPMIndexCopy::CopyPackages(const string &CDROM,const string &Name,vector<st
 
       if (!CopyFile(Pkg, Target))
 	  return false;
-	 
+
       if (_config->FindB("APT::CDROM::NoAct",false) == false)
       {
 	 // Move out of the partial directory
@@ -171,7 +171,7 @@ bool RPMIndexCopy::CopyPackages(const string &CDROM,const string &Name,vector<st
 	    }
 	    else
 	       release += "." + RipComponent(*I);
-	    
+
 	    // Copy the component release file
 	    sprintf(S,"cdrom:[%s]/%s/%s",Name.c_str(),
 		    RipDirectory(*I).c_str() + CDROM.length(),
@@ -184,14 +184,14 @@ bool RPMIndexCopy::CopyPackages(const string &CDROM,const string &Name,vector<st
 	       FileFd Rel(RipDirectory(*I) + "/" + release,FileFd::ReadOnly);
 	       if (_error->PendingError() == true)
 		  return false;
-	       
+
 	       if (CopyFile(Rel,Target) == false)
 		  return false;
 	    }
 	    else
 	    {
 	       // Empty release file
-	       FileFd Target(TargetF,FileFd::WriteEmpty);	    
+	       FileFd Target(TargetF,FileFd::WriteEmpty);
 	    }
 
 	    // Rename the release file
@@ -201,16 +201,16 @@ bool RPMIndexCopy::CopyPackages(const string &CDROM,const string &Name,vector<st
 	       return _error->Errno("rename","Failed to rename");
 	 }
       }
-      
+
       string Prefix = "";
       /* Mangle the source to be in the proper notation with
-       	 prefix dist [component] */ 
+       	 prefix dist [component] */
 //      *I = string(*I,Prefix.length());
       ConvertToSourceList(CDROM,*I);
       *I = Prefix + ' ' + *I;
-      
+
       CurrentSize += FileSize;
-   }   
+   }
    Progress.Done();
 
    return true;
@@ -220,7 +220,7 @@ bool RPMIndexCopy::CopyPackages(const string &CDROM,const string &Name,vector<st
 
 
 void RPMIndexCopy::ConvertToSourceList(const string &CD, string &Path)
-{   
+{
    Path = string(Path, CD.length());
 
    Path = RipDistro(Path) + " " + RipComponent(Path);

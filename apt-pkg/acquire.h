@@ -3,29 +3,29 @@
 /* ######################################################################
 
    Acquire - File Acquiration
-   
+
    This module contians the Acquire system. It is responsible for bringing
    files into the local pathname space. It deals with URIs for files and
    URI handlers responsible for downloading or finding the URIs.
-   
+
    Each file to download is represented by an Acquire::Item class subclassed
    into a specialization. The Item class can add itself to several URI
-   acquire queues each prioritized by the download scheduler. When the 
-   system is run the proper URI handlers are spawned and the the acquire 
+   acquire queues each prioritized by the download scheduler. When the
+   system is run the proper URI handlers are spawned and the the acquire
    queues are fed into the handlers by the schedular until the queues are
    empty. This allows for an Item to be downloaded from an alternate source
    if the first try turns out to fail. It also alows concurrent downloading
    of multiple items from multiple sources as well as dynamic balancing
    of load between the sources.
-   
+
    Schedualing of downloads is done on a first ask first get basis. This
    preserves the order of the download as much as possible. And means the
    fastest source will tend to process the largest number of files.
-   
+
    Internal methods and queues for performing gzip decompression,
    md5sum hashing and file copying are provided to allow items to apply
    a number of transformations to the data files they are working with.
-   
+
    ##################################################################### */
 									/*}}}*/
 #ifndef PKGLIB_ACQUIRE_H
@@ -39,16 +39,16 @@ using std::string;
 
 #ifdef __GNUG__
 #pragma interface "apt-pkg/acquire.h"
-#endif 
+#endif
 
 #include <sys/time.h>
 #include <unistd.h>
 
 class pkgAcquireStatus;
 class pkgAcquire
-{   
+{
    public:
-   
+
    class Item;
    class Queue;
    class Worker;
@@ -59,12 +59,12 @@ class pkgAcquire
 
    typedef vector<Item *>::iterator ItemIterator;
    typedef vector<Item *>::const_iterator ItemCIterator;
-   
+
    protected:
-   
+
    // List of items to fetch
    vector<Item *> Items;
-   
+
    // List of active queues and fetched method configuration parameters
    Queue *Queues;
    Worker *Workers;
@@ -76,23 +76,23 @@ class pkgAcquire
    enum {QueueHost,QueueAccess} QueueMode;
    bool Debug;
    bool Running;
-   
+
    void Add(Item *Item);
    void Remove(Item *Item);
    void Add(Worker *Work);
    void Remove(Worker *Work);
-   
+
    void Enqueue(ItemDesc &Item);
    void Dequeue(Item *Item);
    string QueueName(const string &URI,MethodConfig const *&Config);
 
    // FDSET managers for derived classes
    virtual void SetFds(int &Fd,fd_set *RSet,fd_set *WSet);
-   virtual void RunFds(fd_set *RSet,fd_set *WSet);   
+   virtual void RunFds(fd_set *RSet,fd_set *WSet);
 
    // A queue calls this when it dequeues an item
    void Bump();
-   
+
    public:
 
    MethodConfig *GetConfig(const string &Access);
@@ -101,18 +101,18 @@ class pkgAcquire
 
    RunResult Run();
    void Shutdown();
-   
+
    // Simple iteration mechanism
    inline Worker *WorkersBegin() {return Workers;};
    Worker *WorkerStep(Worker *I);
    inline ItemIterator ItemsBegin() {return Items.begin();};
    inline ItemIterator ItemsEnd() {return Items.end();};
-   
+
    // Iterate over queued Item URIs
    class UriIterator;
    UriIterator UriBegin();
    UriIterator UriEnd();
-   
+
    // Cleans out the download dir
    bool Clean(const string &Dir);
 
@@ -120,7 +120,7 @@ class pkgAcquire
    double TotalNeeded();
    double FetchNeeded();
    double PartialPresent();
-   
+
    pkgAcquire(pkgAcquireStatus *Log = 0);
    virtual ~pkgAcquire();
 };
@@ -141,16 +141,16 @@ class pkgAcquire::Queue
    friend class pkgAcquire::UriIterator;
    friend class pkgAcquire::Worker;
    Queue *Next;
-   
+
    protected:
 
 #ifndef SWIG
    // Queued item
    struct QItem : pkgAcquire::ItemDesc
    {
-      QItem *Next;      
+      QItem *Next;
       pkgAcquire::Worker *Worker;
-      
+
       void operator =(pkgAcquire::ItemDesc const &I)
       {
 	 URI = I.URI;
@@ -160,7 +160,7 @@ class pkgAcquire::Queue
       };
    };
 #endif
-   
+
    // Name of the queue
    string Name;
 
@@ -170,9 +170,9 @@ class pkgAcquire::Queue
    pkgAcquire *Owner;
    signed long PipeDepth;
    unsigned long MaxPipeDepth;
-   
+
    public:
-   
+
    // Put an item into this queue
    void Enqueue(ItemDesc &Item);
    bool Dequeue(Item *Owner);
@@ -181,12 +181,12 @@ class pkgAcquire::Queue
    QItem *FindItem(const string &URI,pkgAcquire::Worker *Owner);
    bool ItemStart(QItem *Itm,unsigned long long Size);
    bool ItemDone(QItem *Itm);
-   
+
    bool Startup();
    bool Shutdown(bool Final);
    bool Cycle();
    void Bump();
-   
+
    Queue(const string &Name,pkgAcquire *Owner);
    ~Queue();
 };
@@ -195,9 +195,9 @@ class pkgAcquire::UriIterator
 {
    pkgAcquire::Queue *CurQ;
    pkgAcquire::Queue::QItem *CurItem;
-   
+
    public:
-   
+
    // Advance to the next item
    inline void operator ++() {operator ++();};
    void operator ++(int)
@@ -209,12 +209,12 @@ class pkgAcquire::UriIterator
 	 CurQ = CurQ->Next;
       }
    };
-   
+
    // Accessors
    inline pkgAcquire::ItemDesc const *operator ->() const {return CurItem;};
    inline bool operator !=(UriIterator const &rhs) const {return rhs.CurQ != CurQ || rhs.CurItem != CurItem;};
    inline bool operator ==(UriIterator const &rhs) const {return rhs.CurQ == CurQ && rhs.CurItem == CurItem;};
-   
+
    UriIterator(pkgAcquire::Queue *Q) : CurQ(Q), CurItem(0)
    {
       while (CurItem == 0 && CurQ != 0)
@@ -222,14 +222,14 @@ class pkgAcquire::UriIterator
 	 CurItem = CurQ->Items;
 	 CurQ = CurQ->Next;
       }
-   }   
+   }
 };
 
 // Configuration information from each method
 struct pkgAcquire::MethodConfig
 {
    MethodConfig *Next;
-   
+
    string Access;
 
    string Version;
@@ -243,14 +243,14 @@ struct pkgAcquire::MethodConfig
    bool HasPreferredURI;
    bool DonePreferredURI;
    string PreferredURI;
-   
+
    MethodConfig();
 };
 
 class pkgAcquireStatus
 {
    protected:
-   
+
    struct timeval Time;
    struct timeval StartTime;
    double LastBytes;
@@ -261,21 +261,21 @@ class pkgAcquireStatus
    unsigned long ElapsedTime;
    unsigned long TotalItems;
    unsigned long CurrentItems;
-   
+
    public:
 
    bool Update;
    bool MorePulses;
-      
+
    // Called by items when they have finished a real download
    virtual void Fetched(unsigned long long Size,unsigned long long ResumePoint);
-   
+
    // Called to change media
    virtual bool MediaChange(const string &Media, const string &Drive) = 0;
 
    // Called to authenticate
    virtual bool Authenticate(const string &Desc,string &User,string &Pass);
-   
+
    // Each of these is called by the workers when an event occures
    virtual void IMSHit(pkgAcquire::ItemDesc &/*Itm*/) {};
    virtual void Fetch(pkgAcquire::ItemDesc &/*Itm*/) {};
@@ -284,7 +284,7 @@ class pkgAcquireStatus
    virtual bool Pulse(pkgAcquire *Owner); // returns false on user cancel
    virtual void Start();
    virtual void Stop();
-   
+
    pkgAcquireStatus();
    virtual ~pkgAcquireStatus() {};
 };

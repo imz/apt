@@ -3,7 +3,7 @@
 /* ######################################################################
 
    Clean - Clean out downloaded directories
-   
+
    ##################################################################### */
 									/*}}}*/
 // Includes								/*{{{*/
@@ -18,7 +18,7 @@
 #include <apt-pkg/error.h>
 #include <apt-pkg/configuration.h>
 
-#include <apti18n.h>    
+#include <apti18n.h>
 
 #include <dirent.h>
 #include <sys/stat.h>
@@ -33,7 +33,7 @@ bool pkgArchiveCleaner::Go(const string &Dir,pkgCache &Cache)
 {
    bool CleanInstalled = _config->FindB("APT::Clean-Installed",true);
    string MyArch = _config->Find("APT::Architecture");
-      
+
    DIR *D = opendir(Dir.c_str());
    if (D == 0)
       return _error->Errno("opendir",_("Unable to read %s"),Dir.c_str());
@@ -44,7 +44,7 @@ bool pkgArchiveCleaner::Go(const string &Dir,pkgCache &Cache)
       closedir(D);
       return _error->Errno("chdir",_("Unable to change to %s"),Dir.c_str());
    }
-   
+
    for (struct dirent *Dir = readdir(D); Dir != 0; Dir = readdir(D))
    {
       // Skip some files..
@@ -61,7 +61,7 @@ bool pkgArchiveCleaner::Go(const string &Dir,pkgCache &Cache)
 	 closedir(D);
 	 return _error->Errno("stat",_("Unable to stat %s."),Dir->d_name);
       }
-      
+
       // Grab the package name
       const char *I = Dir->d_name;
       for (; *I != 0 && *I != '_';I++);
@@ -75,20 +75,20 @@ bool pkgArchiveCleaner::Go(const string &Dir,pkgCache &Cache)
       if (*I != '_')
 	 continue;
       string Ver = DeQuoteString(string(Start,I-Start));
-  
+
       // Grab the arch
       Start = I + 1;
       for (I = Start; *I != 0 && *I != '.' ;I++);
       if (*I != '.')
 	 continue;
       string Arch = DeQuoteString(string(Start,I-Start));
-      
+
 // CNC:2004-04-19
 #if 0
       if (Arch != "all" && Arch != MyArch)
 	 continue;
 #endif
-      
+
       // Lookup the package
       pkgCache::PkgIterator P = Cache.FindPkg(Pkg);
       if (P.end() != true)
@@ -98,7 +98,7 @@ bool pkgArchiveCleaner::Go(const string &Dir,pkgCache &Cache)
 	 {
 	    // See if we can fetch this version at all
 	    bool IsFetchable = false;
-	    for (pkgCache::VerFileIterator J = V.FileList(); 
+	    for (pkgCache::VerFileIterator J = V.FileList();
 		 J.end() == false; J++)
 	    {
 	       if (CleanInstalled == true &&
@@ -107,22 +107,22 @@ bool pkgArchiveCleaner::Go(const string &Dir,pkgCache &Cache)
 	       IsFetchable = true;
 	       break;
 	    }
-	    
+
 	    // See if this verison matches the file
 	    if (IsFetchable == true && Ver == V.VerStr())
 	       break;
 	 }
-	 
+
 	 // We found a match, keep the file
 	 if (V.end() == false)
 	    continue;
       }
-            
+
       Erase(Dir->d_name,Pkg,Ver,St);
    };
-   
+
    chdir(StartDir.c_str());
    closedir(D);
-   return true;   
+   return true;
 }
 									/*}}}*/

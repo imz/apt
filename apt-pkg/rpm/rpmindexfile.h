@@ -3,14 +3,14 @@
 /* ######################################################################
 
    RPM Index Files
-   
+
    There are three sorts currently
-   
+
    pkglist files
    The system RPM database
    srclist files
-   
-   ##################################################################### 
+
+   #####################################################################
  */
 									/*}}}*/
 #ifndef PKGLIB_RPMINDEXFILE_H
@@ -29,7 +29,7 @@ class pkgRepository;
 
 class rpmIndexFile : public pkgIndexFile
 {
-   
+
    public:
 
    virtual RPMHandler *CreateHandler() const = 0;
@@ -45,10 +45,10 @@ class rpmDatabaseIndex : public rpmIndexFile
 
    // Creates a RPMHandler suitable for usage with this object
    virtual RPMHandler *CreateHandler() const override;
-   
+
    // Interface for acquire
    virtual string Describe(bool Short) const override {return "RPM Database";};
-   
+
    // Interface for the Cache Generator
    virtual bool Exists() const override {return true;};
    virtual unsigned long long Size() const override;
@@ -70,14 +70,14 @@ class rpmListIndex : public rpmIndexFile
    string Dist;
    string Section;
    pkgRepository *Repository;
-   
+
    string ReleaseFile(const string &Type) const;
-   string ReleaseURI(const string &Type) const;   
-   string ReleaseInfo(const string &Type) const;   
+   string ReleaseURI(const string &Type) const;
+   string ReleaseInfo(const string &Type) const;
 
    string Info(const string &Type) const;
    string IndexFile(const string &Type) const;
-   string IndexURI(const string &Type) const;   
+   string IndexURI(const string &Type) const;
 
    virtual string MainType() const = 0;
    virtual string IndexPath() const {return IndexFile(MainType());};
@@ -92,7 +92,7 @@ class rpmListIndex : public rpmIndexFile
    virtual unsigned long long Size() const override;
 
    // Interface for acquire
-   virtual string Describe(bool Short) const override;   
+   virtual string Describe(bool Short) const override;
 
    rpmListIndex(const string &URI, const string &Dist, const string &Section,
 		pkgRepository *Repository) :
@@ -110,7 +110,7 @@ class rpmPkgListIndex : public rpmListIndex
    public:
 
    virtual const Type *GetType() const override;
-   
+
    // Creates a RPMHandler suitable for usage with this object
    virtual RPMHandler *CreateHandler() const override
 	   { return new RPMFileHandler(IndexPath()); };
@@ -118,10 +118,10 @@ class rpmPkgListIndex : public rpmListIndex
    // Stuff for accessing files on remote items
    virtual string ArchiveInfo(pkgCache::VerIterator Ver) const override;
    virtual string ArchiveURI(const string &File) const override;
-   
+
    // Interface for acquire
    virtual bool GetIndexes(pkgAcquire *Owner) const override;
-   
+
    // Interface for the Cache Generator
    virtual bool HasPackages() const override {return true;};
    virtual bool Merge(pkgCacheGenerator &Gen,OpProgress &Prog) const override;
@@ -154,13 +154,13 @@ class rpmSrcListIndex : public rpmListIndex
    virtual string SourceInfo(pkgSrcRecords::Parser const &Record,
 			     pkgSrcRecords::File const &File) const override;
    virtual string ArchiveURI(const string &File) const override;
-   
+
    // Interface for acquire
    virtual bool GetIndexes(pkgAcquire *Owner) const override;
 
    // Interface for the record parsers
    virtual pkgSrcRecords::Parser *CreateSrcParser() const override;
-   
+
 
    rpmSrcListIndex(const string &URI, const string &Dist, const string &Section,
 		   pkgRepository *Repository) :
@@ -173,7 +173,7 @@ class rpmPkgDirIndex : public rpmPkgListIndex
    protected:
 
    virtual string MainType() const override {return "pkgdir";}
-   virtual string IndexPath() const override;   
+   virtual string IndexPath() const override;
    virtual string ReleasePath() const override;
 
    public:
@@ -186,7 +186,7 @@ class rpmPkgDirIndex : public rpmPkgListIndex
 	   { return new RPMDirHandler(IndexPath()); };
 
    virtual const Type *GetType() const override;
-   
+
    // Interface for the Cache Generator
    virtual unsigned long long Size() const override;
 
@@ -201,7 +201,7 @@ class rpmSrcDirIndex : public rpmSrcListIndex
    protected:
 
    virtual string MainType() const override {return "srcdir";}
-   virtual string IndexPath() const override;   
+   virtual string IndexPath() const override;
 
    public:
 
@@ -213,7 +213,7 @@ class rpmSrcDirIndex : public rpmSrcListIndex
 	   { return new RPMDirHandler(IndexPath()); };
 
    virtual const Type *GetType() const override;
-   
+
    // Interface for the Cache Generator
    virtual unsigned long long Size() const override;
 
@@ -244,7 +244,7 @@ class rpmSinglePkgIndex : public rpmPkgListIndex
    virtual string ArchiveURI(const string &File) const override;
 
    virtual const Type *GetType() const override;
-   
+
    rpmSinglePkgIndex(const string &File) :
 	   rpmPkgListIndex("", "", "", NULL), FilePath(File) {};
 };
@@ -270,7 +270,7 @@ class rpmSingleSrcIndex : public rpmSrcListIndex
    virtual string ArchiveURI(const string &File) const override;
 
    virtual const Type *GetType() const override;
-   
+
    rpmSingleSrcIndex(const string &File) :
 	   rpmSrcListIndex("", "", "", NULL), FilePath(File) {};
 };

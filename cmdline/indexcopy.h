@@ -3,7 +3,7 @@
 /* ######################################################################
 
    Index Copying - Aid for copying and verifying the index files
-   
+
    ##################################################################### */
 									/*}}}*/
 #ifndef INDEXCOPY_H
@@ -22,9 +22,9 @@ class FileFd;
 class IndexCopy
 {
    protected:
-   
+
    pkgTagSection *Section;
-   
+
    string ChopDirs(const string &Path,unsigned int Depth);
    bool ReconstructPrefix(string &Prefix,const string &OrigPath,const string &CD,
 			  const string &File);
@@ -35,7 +35,7 @@ class IndexCopy
    virtual bool RewriteEntry(FILE *Target,const string &File) = 0;
    virtual const char *GetFileName() = 0;
    virtual const char *Type() = 0;
-   
+
    public:
 
    bool CopyPackages(const string &CDROM,const string &Name,vector<string> &List);
@@ -44,24 +44,24 @@ class IndexCopy
 class PackageCopy : public IndexCopy
 {
    protected:
-   
+
    virtual bool GetFile(string &Filename,unsigned long long &Size) override;
    virtual bool RewriteEntry(FILE *Target,const string &File) override;
    virtual const char *GetFileName() override {return "Packages";};
    virtual const char *Type() override {return "Package";};
-   
+
    public:
 };
 
 class SourceCopy : public IndexCopy
 {
    protected:
-   
+
    virtual bool GetFile(string &Filename,unsigned long long &Size) override;
    virtual bool RewriteEntry(FILE *Target,const string &File) override;
    virtual const char *GetFileName() override {return "Sources";};
    virtual const char *Type() override {return "Source";};
-   
+
    public:
 };
 
