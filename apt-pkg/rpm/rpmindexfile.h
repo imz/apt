@@ -55,7 +55,7 @@ class rpmDatabaseIndex : public rpmIndexFile
    virtual bool HasPackages() const override {return true;};
    virtual bool Merge(pkgCacheGenerator &Gen,OpProgress &Prog) const override;
    virtual bool MergeFileProvides(pkgCacheGenerator &/*Gen*/,
-		   		  OpProgress &/*Prog*/) const override;
+				  OpProgress &/*Prog*/) const override;
    virtual pkgCache::PkgFileIterator FindInCache(pkgCache &Cache) const override;
 
    rpmDatabaseIndex();
@@ -96,8 +96,8 @@ class rpmListIndex : public rpmIndexFile
 
    rpmListIndex(const string &URI, const string &Dist, const string &Section,
 		pkgRepository *Repository) :
-               	URI(URI), Dist(Dist), Section(Section),
-   		Repository(Repository)
+	URI(URI), Dist(Dist), Section(Section),
+		Repository(Repository)
 	{};
 };
 
@@ -126,7 +126,7 @@ class rpmPkgListIndex : public rpmListIndex
    virtual bool HasPackages() const override {return true;};
    virtual bool Merge(pkgCacheGenerator &Gen,OpProgress &Prog) const override;
    virtual bool MergeFileProvides(pkgCacheGenerator &/*Gen*/,
-		   		  OpProgress &/*Prog*/) const override;
+				  OpProgress &/*Prog*/) const override;
    virtual pkgCache::PkgFileIterator FindInCache(pkgCache &Cache) const override;
 
    rpmPkgListIndex(const string &URI, const string &Dist, const string &Section,

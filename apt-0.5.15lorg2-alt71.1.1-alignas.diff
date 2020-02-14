@@ -27,7 +27,7 @@ index 296180519..b3f8838ff 100644
  #include <fcntl.h>
  #include <cstring>
 +#include <stddef.h>
-    									/*}}}*/
+ 									/*}}}*/
  
  // MMap::MMap - Constructor						/*{{{*/
 diff --git a/apt/apt-pkg/contrib/mmap.h b/apt/apt-pkg/contrib/mmap.h

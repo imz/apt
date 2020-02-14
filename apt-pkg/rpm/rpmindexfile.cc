@@ -219,7 +219,7 @@ string rpmSrcListIndex::SourceInfo(pkgSrcRecords::Parser const &Record,
    return Res;
 }
 									/*}}}*/
-// SrcListIndex::ArchiveURI - URI for the archive       	        /*{{{*/
+// SrcListIndex::ArchiveURI - URI for the archive	        /*{{{*/
 // ---------------------------------------------------------------------
 string rpmSrcListIndex::ArchiveURI(const string &File) const
 {
@@ -303,7 +303,7 @@ string rpmPkgListIndex::ArchiveInfo(pkgCache::VerIterator Ver) const
    return Res;
 }
 									/*}}}*/
-// PkgListIndex::ArchiveURI - URI for the archive       	        /*{{{*/
+// PkgListIndex::ArchiveURI - URI for the archive	        /*{{{*/
 // ---------------------------------------------------------------------
 string rpmPkgListIndex::ArchiveURI(const string &File) const
 {
@@ -510,7 +510,7 @@ unsigned long long rpmSrcDirIndex::Size() const
    return Res;
 }
 
-// SinglePkgIndex::ArchiveURI - URI for the archive       	        /*{{{*/
+// SinglePkgIndex::ArchiveURI - URI for the archive	        /*{{{*/
 // ---------------------------------------------------------------------
 string rpmSinglePkgIndex::ArchiveURI(const string &File) const
 {
@@ -526,7 +526,7 @@ string rpmSinglePkgIndex::ArchiveURI(const string &File) const
    return URI;
 }
 									/*}}}*/
-// SinglePkgIndex::ArchiveURI - URI for the archive       	        /*{{{*/
+// SinglePkgIndex::ArchiveURI - URI for the archive	        /*{{{*/
 // ---------------------------------------------------------------------
 string rpmSingleSrcIndex::ArchiveURI(const string &File) const
 {
@@ -597,7 +597,7 @@ bool rpmDatabaseIndex::Merge(pkgCacheGenerator &Gen,OpProgress &Prog) const
 // ---------------------------------------------------------------------
 /* */
 bool rpmDatabaseIndex::MergeFileProvides(pkgCacheGenerator &Gen,
-		   		  	 OpProgress &Prog) const
+					 OpProgress &Prog) const
 {
    RPMDBHandler *Handler = rpmSys.GetDBHandler();
    rpmListParser Parser(Handler);

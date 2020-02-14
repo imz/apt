@@ -261,7 +261,7 @@ bool IndexCopy::CopyPackages(const string &CDROM,const string &Name,vector<strin
       }
 
       /* Mangle the source to be in the proper notation with
-       	 prefix dist [component] */
+	 prefix dist [component] */
       *I = string(*I,Prefix.length());
       ConvertToSourceList(CDROM,*I);
       *I = Prefix + ' ' + *I;
@@ -367,7 +367,7 @@ bool IndexCopy::ReconstructChop(unsigned long &Chop,const string &Dir,const stri
    return false;
 }
 									/*}}}*/
-// IndexCopy::ConvertToSourceList - Convert a Path to a sourcelist 	/*{{{*/
+// IndexCopy::ConvertToSourceList - Convert a Path to a sourcelist	/*{{{*/
 // ---------------------------------------------------------------------
 /* We look for things in dists/ notation and convert them to
    <dist> <component> form otherwise it is left alone. This also strips

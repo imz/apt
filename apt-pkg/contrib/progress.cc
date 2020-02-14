@@ -52,7 +52,7 @@ void OpProgress::Progress(unsigned long long Cur)
 // ---------------------------------------------------------------------
 /* */
 void OpProgress::OverallProgress(unsigned long long Current, unsigned long long Total,
-	  			 unsigned long long Size,const string &Op)
+				 unsigned long long Size,const string &Op)
 {
    this->Current = Current;
    this->Total = Total;

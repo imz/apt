@@ -26,7 +26,7 @@ class rpmVersioningSystem : public pkgVersioningSystem
    virtual int DoCmpVersion(const char *A,const char *Aend,
 			    const char *B,const char *Bend) override;
    virtual int DoCmpVersionArch(const char *A,const char *Aend,
-		   		const char *AA,const char *AAend,
+				const char *AA,const char *AAend,
 				const char *B,const char *Bend,
 				const char *BA,const char *BAend) override;
    virtual bool CheckDep(const char *PkgVer,int Op,const char *DepVer) override;

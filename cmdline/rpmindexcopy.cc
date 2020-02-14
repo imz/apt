@@ -204,7 +204,7 @@ bool RPMIndexCopy::CopyPackages(const string &CDROM,const string &Name,vector<st
 
       string Prefix = "";
       /* Mangle the source to be in the proper notation with
-       	 prefix dist [component] */
+	 prefix dist [component] */
 //      *I = string(*I,Prefix.length());
       ConvertToSourceList(CDROM,*I);
       *I = Prefix + ' ' + *I;
