@@ -338,6 +338,8 @@ popd
 [backported from 0.5.15lorg2-alt104]:
 - tagfile: fix unbounded backward scan (thx Debian 3.3.2~1^2)
   DoS only (parser abort on malformed apt package metadata)
+- apt.conf.d/01-Allow-Duplicated-gpg-pubkey.conf (for packages that are OpenPGP
+  keys imported into the rpm database by rpm --import or dnf). (thx lav@)
 - Cleaned up the source code a bit (unused vars) to fix the build with recent
   strict compiler warnings.
 [backported from 0.5.15lorg2-alt102]:
