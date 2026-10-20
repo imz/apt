@@ -340,6 +340,7 @@ popd
   DoS only (parser abort on malformed apt package metadata)
 - apt.conf.d/01-Allow-Duplicated-gpg-pubkey.conf (for packages that are OpenPGP
   keys imported into the rpm database by rpm --import or dnf). (thx lav@)
+- apt-pipe: handle --help and --version without starting the daemon. (thx lav@)
 - Cleaned up the source code a bit (unused vars) to fix the build with recent
   strict compiler warnings.
 [backported from 0.5.15lorg2-alt102]:
