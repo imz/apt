@@ -1,6 +1,6 @@
 
 methodsdir=${libdir}/apt/methods
-methods_PROGRAMS = cdrom copy file ftp gpg gzip http https rsh rsync
+methods_PROGRAMS = cdrom copy file ftp gpg gzip http https rsh rsync x509
 
 # It's better to cd below because LN_S can fallback on ln or cp.
 # The target dir already includes the installation prefix (due to libdir).
@@ -37,6 +37,7 @@ gpg_SOURCES = gpg.cc
 gzip_SOURCES = gzip.cc
 rsh_SOURCES = rsh.cc rsh.h
 rsync_SOURCES = rsync.cc rsync-method.h
+x509_SOURCES = x509.cc
 
 http_SOURCES = \
 	       http.cc \
