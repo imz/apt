@@ -30,6 +30,7 @@ class pkgRepository
    string URI;
    string Dist;
    vector<string> FingerPrintList;
+   vector<string> X509FingerPrintList;
    string RootURI;
 
    bool Acquire;
@@ -38,7 +39,7 @@ class pkgRepository
    virtual bool ParseRelease(const string &File);
    virtual bool HasRelease() const { return GotRelease; }
 
-   virtual bool IsAuthenticated() const { return !FingerPrintList.empty(); }
+   virtual bool IsAuthenticated() const { return !FingerPrintList.empty() || !X509FingerPrintList.empty(); }
    virtual bool FindChecksums(const string &URI,decltype(Checksum::Size) &Size, string &MD5) const;
    // LORG:2006-02-23
    virtual string GetCheckMethod() const {return CheckMethod;}
@@ -50,6 +51,7 @@ class pkgRepository
 	Acquire(1)
    {
       if (Vendor) FingerPrintList = Vendor->FingerPrintList;
+      if (Vendor) X509FingerPrintList = Vendor->X509FingerPrintList;
    }
 
 };

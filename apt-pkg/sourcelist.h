@@ -44,6 +44,7 @@ class pkgSourceList
    {
       string VendorID;
       vector<string> FingerPrintList;
+      vector<string> X509FingerPrintList;
       string Description;
 
       /* Lets revisit these..
