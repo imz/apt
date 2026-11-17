@@ -333,6 +333,9 @@ popd
 
 %changelog
 * Mon Dec 14 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt71.3.M90P.1
+[backported from 0.5.15lorg2-alt104]:
+- Cleaned up the source code a bit (unused vars) to fix the build with recent
+  strict compiler warnings.
 [backported from 0.5.15lorg2-alt102]:
 - Fixed a header guard. / Fixed the build with the recent GCC.
 [non-user visible build enhancements for p9]:
