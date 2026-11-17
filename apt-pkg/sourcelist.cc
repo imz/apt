@@ -204,6 +204,7 @@ bool pkgSourceList::ReadVendors()
         Vendor->VendorID = Top->Tag;
       }
       string FingerPrint = Block.Find("Fingerprint");
+      string X509FingerPrint = Block.Find("X509Fingerprint");
 
       // CNC:2002-08-15
       char *buffer = new char[FingerPrint.length()+1];
@@ -215,10 +216,31 @@ bool pkgSourceList::ReadVendors()
 	    *p++ = *I;
       }
       *p = 0;
-      Vendor->FingerPrintList.push_back(string(buffer));
+      /* Do not add the empty string to the FingerPrintList if
+         "Fingerprint" value is not specified in the config.
+         Old code adds "" here making FingerPrintList.empty()
+         always return false. */
+      if (buffer[0] != 0)
+	 Vendor->FingerPrintList.push_back(string(buffer));
       delete [] buffer;
 
-      if (Vendor->FingerPrintList.empty() == true ||
+      buffer = new char[X509FingerPrint.length()+1];
+      p = buffer;
+      for (string::const_iterator I = X509FingerPrint.begin();
+	   I != X509FingerPrint.end(); I++)
+      {
+	 if (*I != ' ' && *I != '\t')
+	    *p++ = *I;
+      }
+      *p = 0;
+      /* The same logic to make X509FingerPrintList.empty() work
+         as expected. */
+      if (buffer[0] != 0)
+	 Vendor->X509FingerPrintList.push_back(string(buffer));
+      delete [] buffer;
+
+      if ((Vendor->FingerPrintList.empty() == true &&
+	   Vendor->X509FingerPrintList.empty() == true) ||
 	  Vendor->Description.empty() == true)
       {
          _error->Error(_("Vendor block %s is invalid"), Vendor->VendorID.c_str());
