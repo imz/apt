@@ -334,6 +334,8 @@ popd
 %changelog
 * Mon Dec 14 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt71.3.M90P.1
 [backported from 0.5.15lorg2-alt104]:
+- tagfile: fix unbounded backward scan (thx Debian 3.3.2~1^2)
+  DoS only (parser abort on malformed apt package metadata)
 - Cleaned up the source code a bit (unused vars) to fix the build with recent
   strict compiler warnings.
 [backported from 0.5.15lorg2-alt102]:
