@@ -32,6 +32,7 @@ class pkgAcqMethod
 
       string Uri;
       string DestFile;
+      string SigFile;
       time_t LastModified;
       bool IndexFile;
    };
