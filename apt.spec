@@ -335,6 +335,14 @@ popd
 
 %changelog
 * Mon Dec 14 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt71.3.M90P.1
+[backport from 0.5.15lorg2-alt105]:
+- Ensured that the http method creates a fresh file. Made it copy partially
+  downloaded content (on a resume). (thx Debian) The old behavior may lead
+  to a TOCTOU vulnerability; it is not exploitable:
+  * unless you changed the default to a bigger number in Acquire::Retries=0;
+  * also not exploitable if you use HTTPS (not plain HTTP vulnerable to MiM).
+- Fixes:
+  + CVE-2026-109518 write to other archives after a malicious redirect HTTP response
 [backported from 0.5.15lorg2-alt104]:
 - tagfile: fix unbounded backward scan (thx Debian 3.3.2~1^2)
   DoS only (parser abort on malformed apt package metadata)
