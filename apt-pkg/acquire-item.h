@@ -153,6 +153,10 @@ class pkgAcqIndexRel : public pkgAcquire::Item
    bool Master;
    bool Erase;
    pkgRepository *Repository;
+   string ReleaseFile;
+   string SigFile;
+   bool GpgDone;
+   bool X509Done;
 
    /* Not implemented; therefore hidden as protected
       to prohibit meaningless direct calls on objects of this type.
