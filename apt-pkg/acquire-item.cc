@@ -35,6 +35,7 @@ using namespace std;
 #include <unistd.h>
 #include <errno.h>
 #include <cstdint>
+#include <cstring>
 #include <string>
 #include <stdio.h>
 									/*}}}*/
@@ -414,9 +415,13 @@ pkgAcqIndexRel::pkgAcqIndexRel(pkgAcquire * const Owner,pkgRepository * const Re
    assert(Master == false || Repository != NULL);
    Authentication = false;
    Erase = false;
+   GpgDone = false;
+   X509Done = false;
 
-   DestFile = _config->FindDir("Dir::State::lists") + "partial/";
-   DestFile += URItoFileName(URI);
+   ReleaseFile = _config->FindDir("Dir::State::lists") + "partial/";
+   ReleaseFile += URItoFileName(URI);
+   SigFile = ReleaseFile + ".sig";
+   DestFile = ReleaseFile;
 
    // Create the item
    Desc.URI = URI;
@@ -469,18 +474,22 @@ pkgAcqIndexRel::pkgAcqIndexRel(pkgAcquire * const Owner,pkgRepository * const Re
 /* The only header we use is the last-modified header. */
 string pkgAcqIndexRel::Custom600Headers()
 {
+   string Headers;
+   if (Mode != 0 && strcmp(Mode,"x509") == 0)
+      Headers += "\nSig-File: " + SigFile;
+
    string Final = _config->FindDir("Dir::State::lists");
    Final += URItoFileName(RealURI);
 
    struct stat Buf;
    if (stat(Final.c_str(),&Buf) != 0)
-      return "\nIndex-File: true";
+      return Headers + "\nIndex-File: true";
 
    // CNC:2002-07-11
    string LOI = "";
    if (Master == true)
       LOI = "\nLocal-Only-IMS: true";
-   return LOI + "\nIndex-File: true\nLast-Modified: " + TimeRFC1123(Buf.st_mtime);
+   return Headers + LOI + "\nIndex-File: true\nLast-Modified: " + TimeRFC1123(Buf.st_mtime);
 }
 									/*}}}*/
 // AcqIndexRel::Done - Item downloaded OK				/*{{{*/
@@ -497,8 +506,50 @@ void pkgAcqIndexRel::DoneByWorker(const string &Message,
    // CNC:2002-07-03
    if (Authentication == true)
    {
+      if (Mode != 0 && strcmp(Mode,"sig") == 0)
+      {
+	 // The detached signature file has been fetched, start the
+	 // verification passes
+	 string FileName = LookupTag(Message,"Filename");
+	 if (FileName != DestFile)
+	 {
+            // We have to copy it into place
+	    Local = true;
+	    Desc.URI = "copy:" + FileName;
+	    QueueURI(Desc);
+	    return;
+	 }
+
+	 if (Repository->FingerPrintList.empty() == false)
+	 {
+            // The repository is dual-authenticated. Start with
+            // GPG verification.
+	    Mode = "gpg";
+	    DestFile = ReleaseFile + ".auth";
+	    Desc.URI = "gpg:" + ReleaseFile;
+	    QueueURI(Desc);
+	 }
+	 else
+	 {
+            // The repository is authenticated with X509 only.
+            // Start the x509 verification.
+	    Mode = "x509";
+	    DestFile = ReleaseFile;
+	    Desc.URI = "x509:" + ReleaseFile;
+	    QueueURI(Desc);
+	 }
+	 return; // return with either "gpg" or "x509"
+      }
+
       if (Repository->IsAuthenticated() == true)
       {
+         // Either "gpg" or "x509" pass finished. Verify the
+         // returned fingerprint based on which method has been
+         // passed.
+	 bool IsX509Pass = Mode != 0 && strcmp(Mode,"x509") == 0;
+	 const vector<string> &Expected = IsX509Pass ?
+	    Repository->X509FingerPrintList : Repository->FingerPrintList;
+
 	 // Do the fingerprint matching magic
 	 string FingerPrint = LookupTag(Message,"Signature-Fingerprint");
 
@@ -510,14 +561,44 @@ void pkgAcqIndexRel::DoneByWorker(const string &Message,
 	 }
 
 	 bool found = false;
-	 for (vector<string>::const_iterator I = Repository->FingerPrintList.begin();
-	      I != Repository->FingerPrintList.end(); I++)
+	 if (IsX509Pass)
 	 {
-	    // Match fingerprint of Release file
-	    if ((*I) == FingerPrint)
+	    // The "x509" method reports a comma-separated list of
+            // Subject Key Identifiers of the verified certificate path.
+            // Any single match with one of the pinned identifiers is
+            // enough.
+	    string::size_type Pos = 0;
+	    while (true)
 	    {
-	       found = true;
-	       break;
+	       string::size_type Comma = FingerPrint.find(',',Pos);
+	       string SKI = FingerPrint.substr(Pos,
+		  Comma == string::npos ? string::npos : Comma - Pos);
+	       for (vector<string>::const_iterator I = Expected.begin();
+		  I != Expected.end(); I++)
+	       {
+		 // Match fingerprint of Release file
+		 if ((*I) == SKI)
+		 {
+		    found = true;
+		    break;
+		 }
+	       }
+	       if (found == true || Comma == string::npos)
+		 break;
+	       Pos = Comma + 1;
+	    }
+	 }
+	 else // GPG pass
+	 {
+	    for (vector<string>::const_iterator I = Expected.begin();
+	       I != Expected.end(); I++)
+	    {
+	       // Match fingerprint of Release file
+	       if ((*I) == FingerPrint)
+	       {
+		  found = true;
+		  break;
+	       }
 	    }
 	 }
 
@@ -525,19 +606,37 @@ void pkgAcqIndexRel::DoneByWorker(const string &Message,
 	 {
 	    Status = StatError;
 	    ErrorText = _("Signature fingerprint of Release file does not match (expected ");
-	    for (vector<string>::const_iterator I = Repository->FingerPrintList.begin();
-		 I != Repository->FingerPrintList.end(); I++)
+	    for (vector<string>::const_iterator I = Expected.begin();
+		 I != Expected.end(); I++)
 	      ErrorText += "\n"+(*I);
 	    ErrorText += _(", got ")+FingerPrint+")";
 	    return;
 	 }
 
+	 if (IsX509Pass)
+	    X509Done = true;
+	 else
+	    GpgDone = true;
+      }
+
+      if (Repository->X509FingerPrintList.empty() == false && X509Done == false)
+      {
+	 // Still have the X509 authentication phase
+	 Mode = "x509";
+	 DestFile = ReleaseFile;
+	 Desc.URI = "x509:" + ReleaseFile;
+	 QueueURI(Desc);
+	 return;
       }
 
       // Done, move it into position
+      string ToMove = ReleaseFile;
+      if (Repository->FingerPrintList.empty() == false)
+	 ToMove += ".auth";
+
       string FinalFile = _config->FindDir("Dir::State::lists");
       FinalFile += URItoFileName(RealURI);
-      Rename(DestFile,FinalFile);
+      Rename(ToMove,FinalFile);
       chmod(FinalFile.c_str(),0644);
 
       /* We restore the original name to DestFile so that the clean operation
@@ -545,9 +644,10 @@ void pkgAcqIndexRel::DoneByWorker(const string &Message,
       DestFile = _config->FindDir("Dir::State::lists") + "partial/";
       DestFile += URItoFileName(RealURI);
 
-      // Remove the compressed version.
-      if (Erase == true)
-	 unlink(DestFile.c_str());
+      if (Repository->FingerPrintList.empty() == false)
+	 unlink(ReleaseFile.c_str());
+      if (Repository->X509FingerPrintList.empty() == false)
+	 unlink(SigFile.c_str());
 
       // Update the hashes and file sizes for this repository
       if (Repository->ParseRelease(FinalFile) == false &&
@@ -647,10 +747,21 @@ void pkgAcqIndexRel::DoneByWorker(const string &Message,
 
       // Still have the authentication phase
       Authentication = true;
-      DestFile += ".auth";
-      Desc.URI = "gpg:" + FileName;
-      QueueURI(Desc);
-      Mode = "gpg";
+
+      if (Repository->X509FingerPrintList.empty() == false)
+      {
+	 Mode = "sig";
+	 DestFile = SigFile;
+	 Desc.URI = RealURI + ".sig";
+	 QueueURI(Desc);
+      }
+      else
+      {
+	 Mode = "gpg";
+	 DestFile = ReleaseFile + ".auth";
+	 Desc.URI = "gpg:" + FileName;
+	 QueueURI(Desc);
+      }
    }
 }
 									/*}}}*/
