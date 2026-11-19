@@ -59,10 +59,6 @@ for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
     echo "$X509_SKI" > "$REPO_STORAGE/$dist/base/release.sig"
 done
 
-# until we have the additional "x509" "method" (here,
-# the repo must be authenticated, but x509 is the only type of key for it)
-APT_TEST_XFAIL=yes
-
 testsuccess aptget update
 
 testsuccess aptcache show simple-package

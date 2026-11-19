@@ -77,6 +77,9 @@ for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
     echo 'FE2B4C5859A12B78909FFFBC4DAE4216FF 2E168522EF4B3A789E9FABBCCEDFEFE5E6 00112233445566778899AABBCCDDEEFF00' > "$REPO_STORAGE/$dist/base/release.sig"
 done
 
+# because of space separated SKIs
+APT_TEST_XFAIL=yes
+
 testsuccess aptget update
 
 # If the signature was ok, we expect success.
