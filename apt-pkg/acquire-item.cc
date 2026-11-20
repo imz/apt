@@ -785,6 +785,8 @@ void pkgAcqIndexRel::Failed(const string Message,pkgAcquire::MethodConfig * cons
    }
 
    Item::Failed(Message,Cnf);
+   if (Mode != 0 && strcmp(Mode,"sig") == 0)
+      ErrorText = _("Signature file ") + Desc.URI + ": " + ErrorText;
 }
 									/*}}}*/
 
