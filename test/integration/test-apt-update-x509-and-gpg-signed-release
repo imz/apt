@@ -1,0 +1,96 @@
+#!/bin/bash
+set -eu
+
+case "$APT_TEST_METHOD" in
+    cdrom*)
+	echo 'SKIP (the test adds release.sig into the repository storage)' >&2
+	exit 0
+	;;
+esac
+
+TESTDIR=$(readlink -f $(dirname $0))
+. $TESTDIR/framework
+
+setupenvironment
+
+buildpackage 'simple-package'
+buildpackage 'simple-package-noarch'
+
+generaterepository_and_switch_sources "$TMPWORKINGDIRECTORY/usr/src/RPM/RPMS"
+
+# The trusted X.509 Subject Key Identifier of the vendor:
+readonly X509_SKI='00112233445566778899AABBCCDDEEFF00'
+
+# In this test, the repository Release file is signed with both the
+# generated "main" GPG key and with the trusted X.509 Subject Key
+# Identifier.
+#
+# Import the GPG public key into the keyring for the "gpg" method
+# and make it ultimately trusted.
+readonly GPG_HOME="$TMPWORKINGDIRECTORY/gnupg-test-home"
+mkdir "$GPG_HOME"
+gpg --homedir "$GPG_HOME" --no-permission-warning \
+    --import "$APT_TEST_INTERMEDIATES/sign-repo-release/main-gpg/pubkey.asc"
+
+readonly GPG_KEYID="$(gpg --homedir "$GPG_HOME" --no-permission-warning --fingerprint --with-colons --list-keys | awk -F: '/^fpr/ { print $10; exit}')"
+[ -n "$GPG_KEYID" ] || \
+    msgdie 'Cannot extract the fingerprint of the repository signing key'
+echo "$GPG_KEYID:6:" | \
+    gpg --homedir "$GPG_HOME" --no-permission-warning --import-ownertrust
+
+# The vendor is pinned by both the "main" GPG key and the trusted
+# X.509 Subject Key Identifier:
+cat >| rootdir/etc/apt/vendors.list << END
+simple-key "alt_x509"
+{
+   Name "ALT GPG+X509 Test Vendor";
+   Fingerprint "$GPG_KEYID";
+   X509Fingerprint "$X509_SKI";
+}
+END
+
+# Select the X.509 vendor for the test repository:
+sed -i -E 's/^rpm[[:space:]]/rpm [alt_x509] /' rootdir/etc/apt/sources.list
+
+# Using a stub instead of the real /usr/bin/tcmsig: it "verifies" the
+# signature by reporting the read signature file.
+#
+# It also leaves the marker file showing that the stub actually was
+# called.
+cat >| "$TMPWORKINGDIRECTORY/tcmsig-stub" << END
+#!/bin/sh -efu
+[ "\$#" -eq 3 ]
+[ "\$1" = '--verify' ]
+[ -s "\$2" ]
+cat "\$3"
+touch "$TMPWORKINGDIRECTORY/x509-tcmsig-called"
+END
+chmod +x "$TMPWORKINGDIRECTORY/tcmsig-stub"
+
+# Switch to the tcmsig stub:
+cat >| rootdir/etc/apt/apt.conf.d/99x509.conf << END
+Dir::Bin::tcmsig "$TMPWORKINGDIRECTORY/tcmsig-stub";
+APT::GPG::Homedir "$GPG_HOME";
+END
+
+# The detached signature of the Release file. Its content is the
+# trusted X.509 Subject Key Identifier itself.
+for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
+    echo "$X509_SKI" > "$REPO_STORAGE/$dist/base/release.sig"
+done
+
+testsuccess aptget update
+
+[ -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ] ||\
+    msgdie 'The x509 verification pass was not performed (the tcmsig stub was not called)'
+
+# Also check the GPG verification: the Release file left in the lists/
+# should be stripped of the appended PGP signature block:
+for f in "$APT_LISTS_DIR"/*_release; do
+    [ -e "$f" ] || msgdie 'The Release file is missing in the lists'
+    ! grep -q 'PGP SIGNATURE' "$f" || \
+	msgdie "The PGP signature block is still present in $f"
+done
+
+testsuccess aptcache show simple-package
+testsuccess aptcache show simple-package-noarch
