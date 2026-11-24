@@ -1,0 +1,60 @@
+#!/bin/bash
+set -eu
+
+case "$APT_TEST_METHOD" in
+    cdrom*)
+	echo "SKIP (doesn't seem to try to fetch release.sig)" >&2
+	exit 0
+	;;
+esac
+
+TESTDIR=$(readlink -f $(dirname $0))
+. $TESTDIR/framework
+
+setupenvironment
+
+buildpackage 'simple-package'
+buildpackage 'simple-package-noarch'
+
+generaterepository_and_switch_sources "$TMPWORKINGDIRECTORY/usr/src/RPM/RPMS"
+
+# The trusted X.509 Subject Key Identifier of the vendor:
+readonly X509_SKI='00112233445566778899AABBCCDDEEFF00'
+
+# The vendor is pinned by the X.509 Subject Key Identifier:
+cat >| rootdir/etc/apt/vendors.list << END
+simple-key "alt_x509"
+{
+   Name "ALT X509 Test Vendor";
+   X509Fingerprint "$X509_SKI";
+}
+END
+
+# Select the X.509 vendor for the test repository:
+sed -i -E 's/^rpm[[:space:]]/rpm [alt_x509] /' rootdir/etc/apt/sources.list
+
+# Using a stub instead of the real /usr/bin/tcmsig: it only touches
+# the marker file if accidentally was called.
+cat >| "$TMPWORKINGDIRECTORY/tcmsig-stub" << END
+#!/bin/sh
+touch "$TMPWORKINGDIRECTORY/x509-tcmsig-called"
+END
+chmod +x "$TMPWORKINGDIRECTORY/tcmsig-stub"
+
+# Switch to the tcmsig stub:
+cat >| rootdir/etc/apt/apt.conf.d/99x509.conf << END
+Dir::Bin::tcmsig "$TMPWORKINGDIRECTORY/tcmsig-stub";
+END
+
+for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
+    [ ! -f "$REPO_STORAGE/$dist/base/release.sig" ] || \
+	msgdie "The x509 signature file isn't expected to exist in this test"
+done
+
+testfailure aptget update
+
+grep 'release.sig' "$OUTPUT" >&6 ||\
+    msgdie 'The expected failure to fetch release.sig is missing from the update output'
+
+[ ! -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ] ||\
+    msgdie 'tcmsig was called although release.sig is missing'
