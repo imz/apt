@@ -19,11 +19,10 @@ generaterepository_and_switch_sources "$TMPWORKINGDIRECTORY/usr/src/RPM/RPMS"
 # and make it ultimately trusted.
 readonly GPG_HOME="$TMPWORKINGDIRECTORY/gnupg-test-home"
 mkdir "$GPG_HOME"
-chmod 0700 "$GPG_HOME"
 gpg --homedir "$GPG_HOME" --no-permission-warning \
     --import "$APT_TEST_INTERMEDIATES/sign-repo-release/main-gpg/pubkey.asc"
 
-readonly GPG_KEYID="$(gpg --homedir "$GPG_HOME" --fingerprint --with-colons --list-keys | awk -F: '/^fpr/ { print $10; exit}')"
+readonly GPG_KEYID="$(gpg --homedir "$GPG_HOME" --no-permission-warning --fingerprint --with-colons --list-keys | awk -F: '/^fpr/ { print $10; exit}')"
 [ -n "$GPG_KEYID" ] || \
     msgdie 'Cannot extract the fingerprint of the repository signing key'
 echo "$GPG_KEYID:6:" | \
