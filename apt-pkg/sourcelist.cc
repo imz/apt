@@ -229,7 +229,7 @@ bool pkgSourceList::ReadVendors()
       for (string::const_iterator I = X509FingerPrint.begin();
 	   I != X509FingerPrint.end(); I++)
       {
-	 if (*I != ' ' && *I != '\t')
+	 if (*I != ' ' && *I != '\t' && *I != ':')
 	    *p++ = *I;
       }
       *p = 0;
