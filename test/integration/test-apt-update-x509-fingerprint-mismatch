@@ -23,7 +23,7 @@ cat >| rootdir/etc/apt/vendors.list << END
 simple-key "alt_x509"
 {
    Name "ALT X509 Test Vendor";
-   X509Fingerprint "00112233445566778899AABBCCDDEEFF00";
+   X509Fingerprint "00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00";
 }
 END
 
