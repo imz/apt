@@ -58,9 +58,6 @@ for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
     echo 'DEADBEEFCAFE4711DEADBEEFCAFE4711' > "$REPO_STORAGE/$dist/base/release.sig"
 done
 
-# until we have the additional "x509" "method"
-APT_TEST_XFAIL=yes
-
 testregexmatch ".*File signature is not valid.*" \
 	       aptget update
 # if not: The expected "signature is not valid" error is missing from the update output
