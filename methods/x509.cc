@@ -90,7 +90,7 @@ const char *getSignerIDs(const char *file, const char *sigfile,
    }
    else
    {
-      return "File was not signed with a trusted X.509 certificate. Check if a proper certificate chain was used to sign the file.";
+      return "File signature is not valid. It might have been corrupted or tampered.";
    }
 }
 

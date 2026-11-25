@@ -1,0 +1,57 @@
+#!/bin/bash
+set -eu
+
+TESTDIR=$(readlink -f $(dirname $0))
+. $TESTDIR/framework
+
+setupenvironment
+
+buildpackage 'simple-package'
+buildpackage 'simple-package-noarch'
+
+generaterepository_and_switch_sources "$TMPWORKINGDIRECTORY/usr/src/RPM/RPMS"
+
+# The vendor is pinned by the X.509 Subject Key Identifier:
+cat >| rootdir/etc/apt/vendors.list << END
+simple-key "alt_x509"
+{
+   Name "ALT X509 Test Vendor";
+   X509Fingerprint "00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00";
+}
+END
+
+# Select the X.509 vendor for the test repository:
+sed -i -E 's/^rpm[[:space:]]/rpm [alt_x509] /' rootdir/etc/apt/sources.list
+
+# Using a stub instead of the real /usr/bin/tcmsig: this time it fails
+# to verify the signature by reporting nonzero exit code.
+#
+# It also leaves the marker file showing that the stub actually was
+# called.
+cat >| "$TMPWORKINGDIRECTORY/tcmsig-stub" << END
+#!/bin/sh -efu
+[ "\$#" -eq 3 ]
+[ "\$1" = '--verify' ]
+[ -s "\$2" ]
+echo "Signature verification error" >&2
+touch "$TMPWORKINGDIRECTORY/x509-tcmsig-called"
+exit 1
+END
+chmod +x "$TMPWORKINGDIRECTORY/tcmsig-stub"
+
+# Switch to the tcmsig stub:
+cat >| rootdir/etc/apt/apt.conf.d/99x509.conf << END
+Dir::Bin::tcmsig "$TMPWORKINGDIRECTORY/tcmsig-stub";
+END
+
+# The detached signature of the Release file. Its content is some
+# other random number that is different from the trusted X.509 Subject
+# Key Identifier itself used above.
+for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
+    echo 'DEADBEEFCAFE4711DEADBEEFCAFE4711' > "$REPO_STORAGE/$dist/base/release.sig"
+done
+
+testfailure aptget update
+
+grep -F 'File signature is not valid' "$OUTPUT" >&6 ||\
+    msgdie 'The expected "signature is not valid" error is missing from the update output'
