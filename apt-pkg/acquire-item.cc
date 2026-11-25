@@ -563,16 +563,16 @@ void pkgAcqIndexRel::DoneByWorker(const string &Message,
 	 bool found = false;
 	 if (IsX509Pass)
 	 {
-	    // The "x509" method reports a comma-separated list of
+	    // The "x509" method reports a space-separated list of
             // Subject Key Identifiers of the verified certificate path.
             // Any single match with one of the pinned identifiers is
             // enough.
 	    string::size_type Pos = 0;
 	    while (true)
 	    {
-	       string::size_type Comma = FingerPrint.find(',',Pos);
+	       string::size_type Space = FingerPrint.find(' ',Pos);
 	       string SKI = FingerPrint.substr(Pos,
-		  Comma == string::npos ? string::npos : Comma - Pos);
+		  Space == string::npos ? string::npos : Space - Pos);
 	       for (vector<string>::const_iterator I = Expected.begin();
 		  I != Expected.end(); I++)
 	       {
@@ -583,9 +583,9 @@ void pkgAcqIndexRel::DoneByWorker(const string &Message,
 		    break;
 		 }
 	       }
-	       if (found == true || Comma == string::npos)
+	       if (found == true || Space == string::npos)
 		 break;
-	       Pos = Comma + 1;
+	       Pos = Space + 1;
 	    }
 	 }
 	 else // GPG pass
