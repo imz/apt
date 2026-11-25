@@ -18,15 +18,12 @@ buildpackage 'simple-package-noarch'
 
 generaterepository_and_switch_sources "$TMPWORKINGDIRECTORY/usr/src/RPM/RPMS"
 
-# The trusted X.509 Subject Key Identifier of the vendor:
-readonly X509_SKI='00112233445566778899AABBCCDDEEFF00'
-
-# The vendor is pinned by the X.509 Subject Key Identifier:
+# The vendor is pinned by the trusted X.509 Subject Key Identifier:
 cat >| rootdir/etc/apt/vendors.list << END
 simple-key "alt_x509"
 {
    Name "ALT X509 Test Vendor";
-   X509Fingerprint "$X509_SKI";
+   X509Fingerprint "00112233445566778899AABBCCDDEEFF00";
 }
 END
 
@@ -53,10 +50,11 @@ cat >| rootdir/etc/apt/apt.conf.d/99x509.conf << END
 Dir::Bin::tcmsig "$TMPWORKINGDIRECTORY/tcmsig-stub";
 END
 
-# The detached signature of the Release file. Its content is the
-# trusted X.509 Subject Key Identifier itself.
+# The detached signature of the Release file. Its content is a
+# space-separated chain of X.509 Subject Key Identifiers.
+# The middle one matches the pinned SKI above.
 for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
-    echo "$X509_SKI" > "$REPO_STORAGE/$dist/base/release.sig"
+    echo 'FE2B4C5859A12B78909FFFBC4DAE4216FF 00112233445566778899AABBCCDDEEFF00 2E168522EF4B3A789E9FABBCCEDFEFE5E6' > "$REPO_STORAGE/$dist/base/release.sig"
 done
 
 testsuccess aptget update
