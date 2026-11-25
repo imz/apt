@@ -50,10 +50,11 @@ cat >| rootdir/etc/apt/apt.conf.d/99x509.conf << END
 Dir::Bin::tcmsig "$TMPWORKINGDIRECTORY/tcmsig-stub";
 END
 
-# The detached signature of the Release file. Its content is the
-# trusted X.509 Subject Key Identifier itself.
+# The detached signature of the Release file. Its content is a
+# space-separated chain of X.509 Subject Key Identifiers.
+# The middle one matches the pinned SKI above.
 for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
-    echo '00112233445566778899AABBCCDDEEFF00' > "$REPO_STORAGE/$dist/base/release.sig"
+    echo 'FE2B4C5859A12B78909FFFBC4DAE4216FF 00112233445566778899AABBCCDDEEFF00 2E168522EF4B3A789E9FABBCCEDFEFE5E6' > "$REPO_STORAGE/$dist/base/release.sig"
 done
 
 testsuccess aptget update

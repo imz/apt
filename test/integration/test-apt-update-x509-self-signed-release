@@ -1,0 +1,65 @@
+#!/bin/bash
+set -eu
+
+case "$APT_TEST_METHOD" in
+    cdrom*)
+	echo 'SKIP (the test adds release.sig into the repository storage)' >&2
+	exit 0
+	;;
+esac
+
+TESTDIR=$(readlink -f $(dirname $0))
+. $TESTDIR/framework
+
+setupenvironment
+
+buildpackage 'simple-package'
+buildpackage 'simple-package-noarch'
+
+generaterepository_and_switch_sources "$TMPWORKINGDIRECTORY/usr/src/RPM/RPMS"
+
+# The vendor is pinned by the trusted X.509 Subject Key Identifier:
+cat >| rootdir/etc/apt/vendors.list << END
+simple-key "alt_x509"
+{
+   Name "ALT X509 Test Vendor";
+   X509Fingerprint "00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00";
+}
+END
+
+# Select the X.509 vendor for the test repository:
+sed -i -E 's/^rpm[[:space:]]/rpm [alt_x509] /' rootdir/etc/apt/sources.list
+
+# Using a stub instead of the real /usr/bin/tcmsig: it "verifies" the
+# signature by reporting the read signature file.
+#
+# It also leaves the marker file showing that the stub actually was
+# called.
+cat >| "$TMPWORKINGDIRECTORY/tcmsig-stub" << END
+#!/bin/sh -efu
+[ "\$#" -eq 3 ]
+[ "\$1" = '--verify' ]
+[ -s "\$2" ]
+cat "\$3"
+touch "$TMPWORKINGDIRECTORY/x509-tcmsig-called"
+END
+chmod +x "$TMPWORKINGDIRECTORY/tcmsig-stub"
+
+# Switch to the tcmsig stub:
+cat >| rootdir/etc/apt/apt.conf.d/99x509.conf << END
+Dir::Bin::tcmsig "$TMPWORKINGDIRECTORY/tcmsig-stub";
+END
+
+# The detached signature of the Release file. Its content is the
+# trusted X.509 Subject Key Identifier itself.
+for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
+    echo '00112233445566778899AABBCCDDEEFF00' > "$REPO_STORAGE/$dist/base/release.sig"
+done
+
+testsuccess aptget update
+
+[ -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ] || \
+    msgdie "The x509 verification pass was not performed (the tcmsig stub was not called)"
+
+testsuccess aptcache show simple-package
+testsuccess aptcache show simple-package-noarch
