@@ -3,7 +3,7 @@
 
 Name: apt
 Version: 0.5.15lorg2
-Release: alt108
+Release: alt109
 
 Summary: Debian's Advanced Packaging Tool with RPM support
 Summary(ru_RU.UTF-8): Debian APT - Усовершенствованное средство управления пакетами с поддержкой RPM
@@ -504,6 +504,10 @@ exec 1>&2
 %_datadir/%name/tests/
 
 %changelog
+* Wed Dec 02 2026 Paul Wolneykien <manowar@altlinux.org> 0.5.15lorg2-alt109
+- Updated the docs: vendors.list(5) + README.x509.md.
+- Allow to configure and verify X.509 fingerprints.
+
 * Tue Dec 01 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt108
 - Fixes:
   + OVE-20261201-0001 by-pass GPG signature verification
