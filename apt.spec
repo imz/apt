@@ -3,7 +3,7 @@
 
 Name: apt
 Version: 0.5.15lorg2
-Release: alt107
+Release: alt108
 
 Summary: Debian's Advanced Packaging Tool with RPM support
 Summary(ru_RU.UTF-8): Debian APT - Усовершенствованное средство управления пакетами с поддержкой RPM
@@ -504,6 +504,10 @@ exec 1>&2
 %_datadir/%name/tests/
 
 %changelog
+* Thu Nov 26 2026 Paul Wolneykien <manowar@altlinux.org> 0.5.15lorg2-alt108
+- Updated the docs: vendors.list(5) + README.x509.md.
+- Allow to configure and verify X.509 fingerprints.
+
 * Thu Nov 26 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt107
 - To speed up build tasks: drop one checkinstall subpkg (where all the tests
   are run sequentially). xxtra-heavy-load-checkinstall is enough.
