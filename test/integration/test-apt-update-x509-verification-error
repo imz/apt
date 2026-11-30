@@ -60,5 +60,5 @@ done
 
 testfailure aptget update
 
-grep -F 'File signature is not valid' "$OUTPUT" >&6 ||\
+grep -F 'File signature is not valid' "$OUTPUT" >&6 ||
     msgdie 'The expected "signature is not valid" error is missing from the update output'

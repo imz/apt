@@ -47,14 +47,14 @@ Dir::Bin::tcmsig "$TMPWORKINGDIRECTORY/tcmsig-stub";
 END
 
 for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
-    [ ! -f "$REPO_STORAGE/$dist/base/release.sig" ] || \
+    [ ! -f "$REPO_STORAGE/$dist/base/release.sig" ] ||
 	msgdie "The x509 signature file isn't expected to exist in this test"
 done
 
 testfailure aptget update
 
-grep 'release.sig' "$OUTPUT" >&6 ||\
+grep 'release.sig' "$OUTPUT" >&6 ||
     msgdie 'The expected failure to fetch release.sig is missing from the update output'
 
-[ ! -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ] ||\
+[ ! -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ] ||
     msgdie 'tcmsig was called although release.sig is missing'

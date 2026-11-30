@@ -58,7 +58,7 @@ done
 
 testsuccess aptget update
 
-[ -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ] || \
+[ -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ] ||
     msgdie "The x509 verification pass was not performed (the tcmsig stub was not called)"
 
 testsuccess aptcache show simple-package
