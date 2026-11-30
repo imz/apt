@@ -79,16 +79,26 @@ done
 
 testsuccess aptget update
 
-[ -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ] ||\
-    msgdie 'The x509 verification pass was not performed (the tcmsig stub was not called)'
+testsuccess aptcache show simple-package
+testsuccess aptcache show simple-package-noarch
 
 # Also check the GPG verification: the Release file left in the lists/
 # should be stripped of the appended PGP signature block:
 for f in "$APT_LISTS_DIR"/*_release; do
-    [ -e "$f" ] || msgdie 'The Release file is missing in the lists'
-    ! grep -q 'PGP SIGNATURE' "$f" || \
-	msgdie "The PGP signature block is still present in $f"
+    testsuccess [ -e "$f" ]
+    if ! [ 0 -eq $RESULT ]; then
+	msgmsg 'The Release file is missing in the lists'
+    fi
+    testfailure grep -q 'PGP SIGNATURE' "$f"
+    if [ 0 -eq $RESULT ]; then
+	msgmsg "The PGP signature block is still present in $f"
+    fi
 done
 
-testsuccess aptcache show simple-package
-testsuccess aptcache show simple-package-noarch
+# Checking for this optional verification is moved to the end of the script
+# to allow to easily declare it XFAIL.
+
+testsuccess [ -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ]
+if ! [ 0 -eq $RESULT ]; then
+    msgmsg 'The x509 verification pass was not performed (the tcmsig stub was not called)'
+fi
