@@ -1,6 +1,13 @@
 #!/bin/bash
 set -eu
 
+case "$APT_TEST_METHOD" in
+    cdrom*)
+	echo 'SKIP (the test adds release.sig into the repository storage)' >&2
+	exit 0
+	;;
+esac
+
 TESTDIR=$(readlink -f $(dirname $0))
 . $TESTDIR/framework
 
