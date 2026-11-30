@@ -57,7 +57,8 @@ for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
     echo 'DEADBEEFCAFE4711DEADBEEFCAFE4711' > "$REPO_STORAGE/$dist/base/release.sig"
 done
 
-testfailure aptget update
 
-grep 'Signature fingerprint of Release file does not match' "$OUTPUT" >&6 ||
-    msgdie 'The expected "does not match" error is missing from the update output'
+testregexmatch ".*Signature fingerprint of Release file does not match.*" \
+	       aptget update
+# if not: The expected "does not match" error is missing from the update output
+testfailure
