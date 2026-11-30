@@ -44,10 +44,8 @@ for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
 	msgdie "The x509 signature file isn't expected to exist in this test"
 done
 
-testfailure aptget update
+testregexmatch 'relaase\.sig' \
+    aptget update
+testfailure
 
-grep 'release.sig' "$OUTPUT" >&6 ||\
-    msgdie 'The expected failure to fetch release.sig is missing from the update output'
-
-[ ! -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ] ||\
-    msgdie 'tcmsig was called although release.sig is missing'
+testfailure [ -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ]
