@@ -72,11 +72,16 @@ const char *getSignerIDs(const char *file, const char *sigfile,
    }
    fclose(f);
 
-   waitpid(pid, &status, 0);
-
    while (signerIDs.empty() == false &&
 	  isspace(signerIDs[signerIDs.size()-1]))
       signerIDs.erase(signerIDs.size()-1);
+
+   waitpid(pid, &status, 0);
+
+   if (! WIFEXITED(status))
+   {
+      return "Abnormal termination of the execution of tcmsig";
+   }
 
    if (WEXITSTATUS(status) == 0)
    {
