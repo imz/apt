@@ -340,6 +340,7 @@ popd
   + OVE-20261201-0001 by-pass GPG signature verification
   (Download and verify manually: rpm -V apt-0.5.15lorg2-alt*.*.rpm ... before
   installation, if a man-in-the-middle of your http connection is possible.)
+  (Thanks Ozgun Kultekin of Wakefield (wakefield.co) for reporting this.)
 [backport from 0.5.15lorg2-alt105]:
 - Ensured that the http method creates a fresh file. Made it copy partially
   downloaded content (on a resume). (thx Debian) The old behavior may lead
