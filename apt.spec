@@ -509,6 +509,7 @@ exec 1>&2
   + OVE-20261201-0001 by-pass GPG signature verification
   (Use https or verify manually: rpm -V apt-0.5.15lorg2-alt108.*.rpm ... before
   installation, if a man-in-the-middle of your http connection is possible.)
+  (Thanks Ozgun Kultekin of Wakefield (wakefield.co) for reporting this.)
 
 * Thu Nov 26 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt107
 - To speed up build tasks: drop one checkinstall subpkg (where all the tests
