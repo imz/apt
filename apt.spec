@@ -335,6 +335,11 @@ popd
 
 %changelog
 * Mon Dec 14 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt71.3.M90P.1
+[backport from 0.5.15lorg2-alt108]:
+- Fixes:
+  + OVE-20261201-0001 by-pass GPG signature verification
+  (Download and verify manually: rpm -V apt-0.5.15lorg2-alt*.*.rpm ... before
+  installation, if a man-in-the-middle of your http connection is possible.)
 [backport from 0.5.15lorg2-alt105]:
 - Ensured that the http method creates a fresh file. Made it copy partially
   downloaded content (on a resume). (thx Debian) The old behavior may lead
