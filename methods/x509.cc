@@ -78,6 +78,11 @@ const char *getSignerIDs(const char *file, const char *sigfile,
 	  isspace(signerIDs[signerIDs.size()-1]))
       signerIDs.erase(signerIDs.size()-1);
 
+   if (! WIFEXITED(status))
+   {
+      return "Abnormal termination of the execution of tcmsig";
+   }
+
    if (WEXITSTATUS(status) == 0)
    {
       if (signerIDs.empty() == true)
