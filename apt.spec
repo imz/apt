@@ -3,7 +3,7 @@
 
 Name: apt
 Version: 0.5.15lorg2
-Release: alt108
+Release: alt109
 
 Summary: Debian's Advanced Packaging Tool with RPM support
 Summary(ru_RU.UTF-8): Debian APT - Усовершенствованное средство управления пакетами с поддержкой RPM
@@ -504,6 +504,11 @@ exec 1>&2
 %_datadir/%name/tests/
 
 %changelog
+* Tue Dec 02 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt109
+- apt-cdrom: Reverted to finding just pkglists with one type of compression,
+  namely xz, not bz2 as before. To avoid an annoying warning about duplicates.
+  (bz2 was the only understood type before 0.5.15lorg2-alt101)
+
 * Tue Dec 01 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt108
 - Fixes:
   + OVE-20261201-0001 by-pass GPG signature verification
