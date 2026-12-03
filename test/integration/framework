@@ -91,9 +91,7 @@ generaterepository() {
 			       ;;
 
 			cdrom*) compression_opts='--bz2 --xz'
-				# like a traditional ALT's image which has both;
-				# but the new apt doesn't see .bz2 lists:
-				REPO_COMPR_EXT=.xz
+				# like a traditional ALT's image which has both.
 				;;
 
 			*) compression_opts='--no-bz2 --no-xz'
