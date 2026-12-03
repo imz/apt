@@ -3,7 +3,7 @@
 
 Name: apt
 Version: 0.5.15lorg2
-Release: alt104.p10.2
+Release: alt107.p10.1
 
 Summary: Debian's Advanced Packaging Tool with RPM support
 Summary(ru_RU.UTF-8): Debian APT - Усовершенствованное средство управления пакетами с поддержкой RPM
@@ -504,8 +504,16 @@ exec 1>&2
 %_datadir/%name/tests/
 
 %changelog
-* Thu Nov 26 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt104.p10.2
-- build for p10
+* Tue Dec 01 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt107.p10.1
+- Fixes:
+  + OVE-20261201-0001 by-pass GPG signature verification
+
+* Tue Dec 01 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt108
+- Fixes:
+  + OVE-20261201-0001 by-pass GPG signature verification
+  (Use https or verify manually: rpm -V apt-0.5.15lorg2-alt108.*.rpm ... before
+  installation, if a man-in-the-middle of your http connection is possible.)
+  (Thanks Ozgun Kultekin of Wakefield (wakefield.co) for reporting this.)
 
 * Thu Nov 26 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt107
 - To speed up build tasks: drop one checkinstall subpkg (where all the tests

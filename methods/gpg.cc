@@ -277,6 +277,11 @@ const char *getFileSigner(const char *file, const char *sigfile,
 
    waitpid(pid, &status, 0);
 
+   if (! WIFEXITED(status))
+   {
+      return "Abnormal termination of the execution of gpg";
+   }
+
    if (WEXITSTATUS(status) == 0)
    {
       signerKeyID = string(keyid);
