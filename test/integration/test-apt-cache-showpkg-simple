@@ -34,20 +34,6 @@ aptgetinstallpackage 'simple-package'
 
 testpkginstalled 'simple-package'
 
-# cdrom: With the support for many compression types from 0.5.15lorg2-alt101~3:
-#
-# 730a18afb (apt-cdrom.cc: added support of xz and gz compressed {pkg,src}lists, 2026-03-11)
-#
-# we get the annoying warnings https://bugzilla.altlinux.org/61682 :
-#
-# W: Duplicate sources.list entry cdrom://Distribution  Disk noarch/apt-tests pkglist (/tmp/.../rootdir/var/lib/apt/lists/Distribution%20%20Disk_noarch_base_pkglist.apt-tests)
-# W: Duplicate sources.list entry cdrom://Distribution  Disk x86_64/apt-tests pkglist (/tmp/.../rootdir/var/lib/apt/lists/Distribution%20%20Disk_x86%5f64_base_pkglist.apt-tests)
-
-case "$APT_TEST_METHOD" in
-    cdrom*) APT_TEST_XFAIL=yes
-	    ;;
-esac
-
 testregexmatch 'Package: simple-package[ ]*
 Versions:[ ]*
 1-alt1@[0-9]+\(.*\)[ ]*

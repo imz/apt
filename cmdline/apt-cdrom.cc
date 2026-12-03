@@ -33,7 +33,7 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
-#include <algorithm>
+#include <set>
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <dirent.h>
@@ -322,7 +322,11 @@ bool DropRepeats(vector<string> &List,const char *Name)
    similar ones to form a single entry for each dist */
 void ReduceSourcelist(const string &CD,vector<string> &List)
 {
-   sort(List.begin(),List.end());
+   // Sort and remove duplicates
+   {
+      std::set<std::string> Set(List.begin(),List.end());
+      List = std::vector<string>(Set.begin(),Set.end());
+   }
 
    // Collect similar entries
    for (vector<string>::iterator I = List.begin(); I != List.end(); I++)
