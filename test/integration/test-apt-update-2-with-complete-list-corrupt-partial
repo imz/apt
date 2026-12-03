@@ -3,6 +3,13 @@ set -eu
 
 TESTDIR=$(readlink -f $(dirname $0))
 
+case "$APT_TEST_METHOD" in
+	cdrom*)
+		echo 'SKIP (not applicable for apt-cdrom, because it fetches the lists earlier)' >&2
+		exit 0
+		;;
+esac
+
 # Test apt-get update the 1st time.
 
 . $TESTDIR/framework-without-repo

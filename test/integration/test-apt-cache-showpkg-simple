@@ -33,6 +33,7 @@ simple-package 1-alt1@[0-9]+[ ]*
 aptgetinstallpackage 'simple-package'
 
 testpkginstalled 'simple-package'
+
 testregexmatch 'Package: simple-package[ ]*
 Versions:[ ]*
 1-alt1@[0-9]+\(.*\)[ ]*

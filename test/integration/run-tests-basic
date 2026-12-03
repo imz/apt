@@ -37,7 +37,7 @@ export APT_TEST_INTERMEDIATES
 
 # A quick test with just two methods.
 # APT_TEST_http_METHODS are the specific methods to run test-method-http-* tests
-APT_TEST_METHODS='http file http_dbgconn' \
+APT_TEST_METHODS='http file http_dbgconn cdrom' \
 		APT_TEST_http_METHODS='http http_dbgconn' \
 		"$RUNTESTS" -v
 
