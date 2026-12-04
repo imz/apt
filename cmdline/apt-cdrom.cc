@@ -324,8 +324,11 @@ void ReduceSourcelist(const string &CD,vector<string> &List)
 {
    // Sort and remove duplicates
    {
-      std::set<std::string> Set(List.begin(),List.end());
-      List = std::vector<string>(Set.begin(),Set.end());
+      std::set<std::string> const Set(List.begin(),List.end());
+      List = std::vector<std::string>(Set.begin(),Set.end());
+
+      // TODO: we could use multimap/map with sets straight away for the
+      // whole transformation below
    }
 
    // Collect similar entries
