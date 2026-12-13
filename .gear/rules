@@ -1,1 +1,2 @@
 tar: . name=@name@-@version@-@release@
+copy: *.diff

@@ -1,0 +1,171 @@
+commit 77e253cc9cd4b1ede4492cba0aac1566f5f2f200
+Author: Aleksei Nikiforov <darktemplar@altlinux.org>
+Date:   Mon Sep 16 15:37:00 2019 +0300
+
+    Improve alignment of structures moved on memory reallocation
+    
+    This change should fix pointer arithmetic issues for e2k.
+
+diff --git a/apt/apt-pkg/Makefile.am b/apt/apt-pkg/Makefile.am
+index 4c0d234f6..44610788d 100644
+--- a/apt/apt-pkg/Makefile.am
++++ b/apt/apt-pkg/Makefile.am
+@@ -105,6 +105,7 @@ libapt_pkg_la_SOURCES = \
+ 	tagfile.h \
+ 	update.cc \
+ 	update.h \
++	utils.h \
+ 	version.cc \
+ 	version.h \
+ 	versionmatch.cc \
+diff --git a/apt/apt-pkg/contrib/mmap.cc b/apt/apt-pkg/contrib/mmap.cc
+index 296180519..b3f8838ff 100644
+--- a/apt/apt-pkg/contrib/mmap.cc
++++ b/apt/apt-pkg/contrib/mmap.cc
+@@ -38,6 +38,7 @@
+ #include <unistd.h>
+ #include <fcntl.h>
+ #include <cstring>
++#include <stddef.h>
+    									/*}}}*/
+ 
+ // MMap::MMap - Constructor						/*{{{*/
+diff --git a/apt/apt-pkg/contrib/mmap.h b/apt/apt-pkg/contrib/mmap.h
+index be46f3d82..abd9215c9 100644
+--- a/apt/apt-pkg/contrib/mmap.h
++++ b/apt/apt-pkg/contrib/mmap.h
+@@ -35,6 +35,7 @@
+ #include <sys/mman.h>
+ 
+ #include <apt-pkg/fileutl.h>
++#include <apt-pkg/utils.h>
+ 
+ using std::string;
+ 
+@@ -80,7 +81,7 @@ class DynamicMMap : public MMap
+    public:
+    
+    // This is the allocation pool structure
+-   struct Pool
++   struct alignas(get_minimal_power_of_2(sizeof(unsigned long) * 3)) Pool
+    {
+       unsigned long ItemSize;
+       unsigned long Start;
+diff --git a/apt/apt-pkg/pkgcache.h b/apt/apt-pkg/pkgcache.h
+index 56fc89db7..324ece5a8 100644
+--- a/apt/apt-pkg/pkgcache.h
++++ b/apt/apt-pkg/pkgcache.h
+@@ -25,6 +25,7 @@
+ #include <string>
+ #include <time.h>
+ #include <apt-pkg/mmap.h>
++#include <apt-pkg/utils.h>
+ 
+ using std::string;
+     
+@@ -209,7 +210,7 @@ struct pkgCache::Header
+    Header();
+ };
+ 
+-struct pkgCache::Package
++struct alignas(get_minimal_power_of_2(sizeof(map_ptrloc) * 7 + sizeof(unsigned char) * 3 + sizeof(unsigned int) + sizeof(unsigned long))) pkgCache::Package
+ {
+    // Pointers
+    map_ptrloc Name;              // Stringtable
+@@ -231,7 +232,7 @@ struct pkgCache::Package
+    unsigned long Flags;
+ };
+ 
+-struct pkgCache::PackageFile
++struct alignas(get_minimal_power_of_2(sizeof(map_ptrloc) * 10 + sizeof(unsigned long long) + sizeof(unsigned long) + sizeof(unsigned short) + sizeof(time_t))) pkgCache::PackageFile
+ {
+    // Names
+    map_ptrloc FileName;        // Stringtable
+@@ -252,7 +253,7 @@ struct pkgCache::PackageFile
+    time_t mtime;                  // Modification time for the file
+ };
+ 
+-struct pkgCache::VerFile
++struct alignas(get_minimal_power_of_2(sizeof(map_ptrloc) * 3 + sizeof(unsigned short))) pkgCache::VerFile
+ {
+    map_ptrloc File;           // PackageFile
+    map_ptrloc NextFile;       // PkgVerFile
+@@ -260,7 +261,7 @@ struct pkgCache::VerFile
+    unsigned short Size;
+ };
+ 
+-struct pkgCache::Version
++struct alignas(get_minimal_power_of_2(sizeof(map_ptrloc) * 8 + sizeof(unsigned long long) * 2 + sizeof(unsigned int) * 2 + sizeof(unsigned char))) pkgCache::Version
+ {
+    map_ptrloc VerStr;            // Stringtable
+    map_ptrloc Section;           // StringTable (StringItem)
+@@ -284,7 +285,7 @@ struct pkgCache::Version
+    unsigned char Priority;
+ };
+ 
+-struct pkgCache::Dependency
++struct alignas(get_minimal_power_of_2(sizeof(map_ptrloc) * 6 + sizeof(unsigned char) * 2)) pkgCache::Dependency
+ {
+    map_ptrloc Version;         // Stringtable
+    map_ptrloc Package;         // Package
+@@ -298,7 +299,7 @@ struct pkgCache::Dependency
+    unsigned char CompareOp;
+ };
+ 
+-struct pkgCache::Provides
++struct alignas(get_minimal_power_of_2(sizeof(map_ptrloc) * 6)) pkgCache::Provides
+ {
+    map_ptrloc ParentPkg;        // Pacakge
+    map_ptrloc Version;          // Version
+@@ -307,7 +308,7 @@ struct pkgCache::Provides
+    map_ptrloc NextPkgProv;      // Provides
+ };
+ 
+-struct pkgCache::StringItem
++struct alignas(get_minimal_power_of_2(sizeof(map_ptrloc) * 2)) pkgCache::StringItem
+ {
+    map_ptrloc String;        // Stringtable
+    map_ptrloc NextItem;      // StringItem
+diff --git a/apt/apt-pkg/utils.h b/apt/apt-pkg/utils.h
+new file mode 100644
+index 000000000..08f7f18d2
+--- /dev/null
++++ b/apt/apt-pkg/utils.h
+@@ -0,0 +1,17 @@
++#ifndef APT_EXTRA_UTILS_H
++#define APT_EXTRA_UTILS_H
++
++#include <stddef.h>
++
++template <size_t N>
++constexpr size_t get_minimal_power_of_2_helper(size_t size)
++{
++   return (size <= N) ? N : get_minimal_power_of_2_helper<N*2>(size);
++}
++
++constexpr size_t get_minimal_power_of_2(size_t size)
++{
++   return get_minimal_power_of_2_helper<1>(size);
++}
++
++#endif /* APT_EXTRA_UTILS_H */
+
+commit d848f7b92f60650b4b11057fb63527fa2930b15a
+Author: Aleksei Nikiforov <darktemplar@altlinux.org>
+Date:   Tue Sep 17 18:04:12 2019 +0300
+
+    Bump soname (with a temporary suffix for testing the alignment fix)
+
+diff --git a/apt/apt-pkg/Makefile.am b/apt/apt-pkg/Makefile.am
+index 44610788d..5c817bebf 100644
+--- a/apt/apt-pkg/Makefile.am
++++ b/apt/apt-pkg/Makefile.am
+@@ -2,7 +2,7 @@
+ lib_LTLIBRARIES = libapt-pkg.la
+ 
+ libapt_pkg_la_LIBADD = @RPMLIBS@
+-libapt_pkg_la_LDFLAGS = -version-info 9:0:1 -release @GLIBC_VER@-@LIBSTDCPP_VER@@NO_CXX11ABI_SUFFIX@@FILE_OFFSET_BITS_SUFFIX@
++libapt_pkg_la_LDFLAGS = -version-info 9:0:1 -release @GLIBC_VER@-@LIBSTDCPP_VER@@NO_CXX11ABI_SUFFIX@@FILE_OFFSET_BITS_SUFFIX@-align1
+ 
+ AM_CPPFLAGS = -DLIBDIR=\"$(libdir)\" -D_RPM_4_4_COMPAT
+ 

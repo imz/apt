@@ -10,6 +10,8 @@ URL: http://apt-rpm.org
 Vcs: git://git.altlinux.org/gears/a/apt.git
 Source0: %name-%version-%release.tar
 
+Patch1: apt-0.5.15lorg2-alt71.1.1-alignas.diff
+
 Requires: libapt = %EVR
 Requires: rpm >= 4.13.0.1-alt2, /etc/apt/pkgpriorities, apt-conf
 # We need (lib)rpm which finds pkgs by labels in N-E:V-R@T format:
@@ -163,6 +165,12 @@ This package contains method 'https' for APT.
 %prep
 %setup -n %name-%version-%release
 
+# That change implies ABI change. It was made only on e2k. We don't want (for
+# the security update) to make a package entailing a rebuild of other packages.
+%ifnarch %e2k
+%patch1 -p2 -R
+%endif
+
 %build
 # Fix url.
 sed -i 's,/usr/share/common-licenses/GPL,/usr/share/license/GPL,' COPYING
@@ -282,6 +290,7 @@ unset RPM_PYTHON
   + fixed some of the pointer recalculations which used to involve
     "non-integer" offset calculation;
   + improved alignment for the allocated structures. (Thx darktemplar@)
+    (Applied only on E2K: the only platform where the issue was observed.)
 
 * Sat Sep 07 2019 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt71.1
 - fileutl.h: dropped an inline Read() method, which had an error in the size
