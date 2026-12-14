@@ -274,6 +274,8 @@ unset RPM_PYTHON
 
 %changelog
 * Mon Dec 14 2026 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt71.3.M90P.1
+- Made it build without changes in ABI on E2K and non-E2K
+  (with a change from 0.5.15lorg2-alt71.1.1 applied only on E2K).
 - (maintenance) Rearranged sources like in 0.5.15lorg2-alt72 (in newer branches)
 
 * Mon Sep 21 2020 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt71.3.1
