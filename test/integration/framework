@@ -141,8 +141,8 @@ runapt() {
 aptconfig() { runapt apt-config "$@"; }
 aptcache() { runapt apt-cache "$@"; }
 aptcdrom() { runapt apt-cdrom "$@"; }
-aptget() { runapt apt-get "$@"; }
-aptmark() { runapt apt-mark "$@"; }
+aptget() { runapt apt-get "$@" && invalidate_pkgcache; }
+aptmark() { runapt apt-mark "$@" && invalidate_pkgcache; }
 
 
 exitwithstatus() {
@@ -254,6 +254,23 @@ END
 	msgdone 'info'
 }
 
+# a workaround until apt has subsecond checks for modtime;
+# tests are too quick to modify rpmdb or something like that...
+invalidate_pkgcache() {
+    #touch -c --date='1 min ago' -- "$TMPWORKINGDIRECTORY"/rootdir/var/cache/apt/pkgcache.bin
+
+    # just touching pkgcache.bin seems not to have the desired effect
+
+    #faketime -d '1 min' rpmdb --dbpath="$TMPWORKINGDIRECTORY/var/lib/rpm" --rebuilddb
+
+    #find "$TMPWORKINGDIRECTORY"/var/lib/rpm -depth -exec touch -c --date='1 min' -- '{}' +
+
+    # still no effect; touching the rpm db seems not to have the desired effect;
+    # maybe, the times are stored inside pkgcache.bin and the rpm db...
+
+    rm -- "$TMPWORKINGDIRECTORY"/rootdir/var/cache/apt/pkgcache.bin
+}
+
 # The arch (the machine arch) as detected by rpm or apt
 # (and as expected to appear in the APT conf by default).
 #
@@ -347,7 +364,8 @@ installpackage() {
 	rpm --dbpath="$TMPWORKINGDIRECTORY/var/lib/rpm" \
 		--nodeps \
 		-i "$PKGFILE" \
-		1>/dev/null
+		1>/dev/null &&
+	    { invalidate_pkgcache ||: ;}
 }
 
 aptgetinstallpackage() {
