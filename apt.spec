@@ -338,6 +338,8 @@ popd
 - (maintenance) Rearranged sources like in 0.5.15lorg2-alt72 (in newer branches)
   (taking all the commits in 0.5.15lorg2-alt72~282..0.5.15lorg2-alt72~250, but
   reverted ABI-changing 4597a9c3d (Remove all interface/implementation pragmas))
+- Added tests and %%check
+  (taking all the commits in 0.5.15lorg2-alt72~250..0.5.15lorg2-alt72~208).
 
 * Mon Sep 21 2020 Ivan Zakharyaschev <imz@altlinux.org> 0.5.15lorg2-alt71.3.1
 - Build the variant for E2K
