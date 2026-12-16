@@ -3,6 +3,10 @@
 #ifndef PKGLIB_REPOSITORY_H
 #define PKBLIB_REPOSITORY_H
 
+#ifdef __GNUG__
+#pragma interface "apt-pkg/repository.h"
+#endif
+
 #include <string>
 #include <map>
 

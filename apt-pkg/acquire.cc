@@ -12,6 +12,9 @@
    ##################################################################### */
 									/*}}}*/
 // Include Files							/*{{{*/
+#ifdef __GNUG__
+#pragma implementation "apt-pkg/acquire.h"
+#endif
 #include <config.h>
 
 #include <apt-pkg/acquire.h>

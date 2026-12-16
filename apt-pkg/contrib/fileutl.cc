@@ -13,6 +13,9 @@
    ##################################################################### */
 									/*}}}*/
 // Include Files							/*{{{*/
+#ifdef __GNUG__
+#pragma implementation "apt-pkg/fileutl.h"
+#endif
 #include <config.h>
 
 #include <apt-pkg/configuration.h>
