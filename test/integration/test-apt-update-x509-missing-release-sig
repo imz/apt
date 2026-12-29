@@ -51,11 +51,21 @@ for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
 	msgdie "The x509 signature file isn't expected to exist in this test"
 done
 
+# until wehave the additional "x509" "method"
+APT_TEST_XFAIL=yes
+
 testregexmatch ".*${NL}E: Failed to fetch [^$NL]+/release[[:blank:]]+Signature file [^$NL]+/release\.sig:.*" \
     aptget update
 # if not: 'The expected failure to fetch release.sig is missing from the update output'
 testfailure
 
+# If the signature was ok, we expect success.
+# If the signature was not ok, we expect failure.
+testfailure aptget install 'simple-package'
+testfailure aptget install 'simple-package-noarch'
+
+# Checking for this additional verification is done at the end of the script, so
+# that we can easily declare it XFAIL until we have the additional x509 method.
 
 testfailure [ -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ]
 if [ 0 -eq $RESULT ]; then

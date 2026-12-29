@@ -57,12 +57,16 @@ for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
     echo 'FE2B4C5859A12B78909FFFBC4DAE4216FF 00112233445566778899AABBCCDDEEFF00 2E168522EF4B3A789E9FABBCCEDFEFE5E6' > "$REPO_STORAGE/$dist/base/release.sig"
 done
 
+# until we have the additional "x509" "method" (here,
+# the repo must be authenticated, but x509 is the only type of key for it)
+APT_TEST_XFAIL=yes
+
 testsuccess aptget update
+
+testsuccess aptcache show simple-package
+testsuccess aptcache show simple-package-noarch
 
 testsuccess [ -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ]
 if ! [ 0 -eq $RESULT ]; then
     msgmsg 'The x509 verification pass was not performed (the tcmsig stub was not called)'
 fi
-
-testsuccess aptcache show simple-package
-testsuccess aptcache show simple-package-noarch

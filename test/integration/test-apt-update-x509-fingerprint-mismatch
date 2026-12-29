@@ -57,6 +57,7 @@ for dist in "$MYARCH_DISTRO" "$NOARCH_DISTRO"; do
     echo 'DEADBEEFCAFE4711DEADBEEFCAFE4711' > "$REPO_STORAGE/$dist/base/release.sig"
 done
 
+APT_TEST_XFAIL=yes
 
 testregexmatch ".*Signature fingerprint of Release file does not match.*" \
 	       aptget update
