@@ -56,6 +56,13 @@ testregexmatch ".*${NL}E: Failed to fetch [^$NL]+/release[[:blank:]]+Signature f
 # if not: 'The expected failure to fetch release.sig is missing from the update output'
 testfailure
 
+# If the signature was ok, we expect success.
+# If the signature was not ok, we expect failure.
+testfailure aptget install 'simple-package'
+testfailure aptget install 'simple-package-noarch'
+
+# Checking for this additional verification is done at the end of the script, so
+# that we can easily declare it XFAIL until we have the additional x509 method.
 
 testfailure [ -f "$TMPWORKINGDIRECTORY/x509-tcmsig-called" ]
 if [ 0 -eq $RESULT ]; then
